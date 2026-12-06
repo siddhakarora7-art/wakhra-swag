@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wakhra Swag — Imported Fashion, Zirakpur</title>
 <meta name="description" content="Wakhra Swag — imported fashion and clothing store on VIP Road, Zirakpur. Academic web development project prototype.">
-<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101010'/%3E%3Ctext x='32' y='43' font-family='Arial Black,Arial' font-weight='900' font-size='30' fill='%239B70FF' text-anchor='middle'%3EWS%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#101010">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -48,6 +49,8 @@ body {
   overflow-x: hidden;
 }
 img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }   /* make the hidden attribute always win */
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 a { color: inherit; }
 h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.05; margin: 0 0 .5em; letter-spacing: -.02em; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -147,9 +150,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* =========================================================
    5. HOMEPAGE
    ========================================================= */
-.hero { display: grid; grid-template-columns: 1.15fr 1fr; min-height: calc(100vh - 106px); border-bottom: 1px solid var(--border); }
-.hero-text { padding: clamp(32px, 6vw, 80px) var(--pad); display: flex; flex-direction: column; justify-content: center; }
-.hero h1 { font-size: clamp(3.2rem, 10vw, 9rem); text-transform: uppercase; line-height: .85; letter-spacing: -.05em; margin-bottom: 24px; }
+/* Full-bleed photo hero with a dark gradient so text stays readable */
+.hero { position: relative; min-height: min(calc(100svh - 106px), 880px); display: flex; align-items: flex-end; overflow: hidden; border-bottom: 1px solid var(--border); isolation: isolate; }
+.hero-bg { position: absolute; inset: 0; z-index: -2; }
+.hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; animation: zoomOut 1.8s var(--ease) both; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(16,16,16,.92) 0%, rgba(16,16,16,.55) 55%, rgba(16,16,16,.15) 100%), linear-gradient(0deg, rgba(16,16,16,.95) 0%, transparent 45%); }
+.hero-text { width: 100%; max-width: var(--max); margin: 0 auto; padding: clamp(40px, 8vw, 96px) var(--pad); }
+.hero h1 { font-size: clamp(3.4rem, 11vw, 10rem); text-transform: uppercase; line-height: .84; letter-spacing: -.05em; margin-bottom: 24px; }
+.open-badge { display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 600; padding: 6px 12px; border: 1px solid var(--border); background: rgba(16,16,16,.6); backdrop-filter: blur(6px); border-radius: 999px; margin-bottom: 18px; }
+.open-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 rgba(95,211,141,.6); animation: pulse 2s infinite; }
+.open-badge.closed .dot { background: var(--danger); animation: none; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(95,211,141,0); } 100% { box-shadow: 0 0 0 0 rgba(95,211,141,0); } }
+.hero-credit { position: absolute; right: var(--pad); bottom: 16px; font-size: .7rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
 .hero h1 .line { display: block; overflow: hidden; }
 .hero h1 .line span { display: inline-block; animation: rise 1s var(--ease) both; }
 .hero h1 .line:nth-child(2) span { animation-delay: .12s; color: var(--accent); }
@@ -157,11 +169,38 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes rise { from { transform: translateY(105%); } to { transform: translateY(0); } }
 .hero p { max-width: 460px; color: var(--muted); font-size: 1.05rem; animation: fade 1s .5s both; }
 .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; animation: fade 1s .65s both; }
-.hero-media { position: relative; overflow: hidden; background: var(--surface); }
-.hero-media img { width: 100%; height: 100%; object-fit: cover; animation: zoomOut 1.6s var(--ease) both; }
 @keyframes zoomOut { from { transform: scale(1.15); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes fade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.hero-meta { position: absolute; left: 20px; bottom: 20px; right: 20px; display: flex; justify-content: space-between; font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; }
+/* "Why shop here" strip — only facts supplied by the owner */
+.features { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
+.feature { padding: 26px var(--pad); border-right: 1px solid var(--border); }
+.feature:last-child { border-right: 0; }
+.feature b { display: block; font-family: var(--font-head); font-size: 1.05rem; margin-bottom: 4px; }
+.feature span { color: var(--muted); font-size: .85rem; }
+.feature .num { color: var(--accent); font-family: var(--font-head); font-size: .75rem; letter-spacing: .15em; display: block; margin-bottom: 10px; }
+
+/* Instagram call-to-action block */
+.insta { border: 1px solid var(--border); padding: clamp(32px, 6vw, 72px); display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; position: relative; overflow: hidden; }
+.insta::after { content: "@"; position: absolute; right: -2%; top: 50%; transform: translateY(-50%); font-family: var(--font-head); font-size: clamp(14rem, 30vw, 26rem); line-height: 1; color: var(--accent); opacity: .12; pointer-events: none; }
+.insta h2 { font-size: clamp(2rem, 5.5vw, 4.4rem); text-transform: uppercase; margin: 8px 0 12px; word-break: break-word; }
+
+/* Visit / map */
+.visit { display: grid; grid-template-columns: 1fr 1.3fr; border: 1px solid var(--border); }
+.visit-info { padding: clamp(24px, 4vw, 48px); }
+.map-frame { width: 100%; height: 100%; min-height: 340px; border: 0; filter: grayscale(1) invert(.92) contrast(.9); display: block; }
+
+/* Section index numbers like "01 —" */
+.idx { font-family: var(--font-head); color: var(--accent); font-size: .85rem; letter-spacing: .15em; display: block; margin-bottom: 8px; }
+
+/* Bottom tab bar + floating WhatsApp button (mobile) */
+.tabbar { display: none; }
+.fab-wa { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: #0b1f12; display: grid; place-items: center; border: 0; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.45); transition: transform .25s var(--ease); }
+.fab-wa:hover { transform: scale(1.08); }
+.fab-wa svg { width: 28px; height: 28px; fill: currentColor; }
+
+/* Subtle film-grain texture over the whole page for an editorial feel */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 300; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 .marquee { overflow: hidden; border-bottom: 1px solid var(--border); padding: 18px 0; white-space: nowrap; }
 .marquee-track { display: inline-block; animation: marquee 28s linear infinite; font-family: var(--font-head); font-size: clamp(1.2rem, 3vw, 2rem); text-transform: uppercase; }
@@ -228,6 +267,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .shop-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
 .shop-toolbar .input { width: auto; }
 .filter-toggle { display: none; }
+.sheet-head { display: none; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.sheet-head::before { content: ""; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border); }
 .empty { text-align: center; padding: 70px 20px; border: 1px dashed var(--border); }
 .empty h3 { font-size: 1.6rem; }
 
@@ -354,12 +395,29 @@ td .input { padding: 6px 8px; min-width: 60px; }
 @media (max-width: 860px) {
   .nav-links { display: none; }
   .menu-toggle { display: inline-flex; }
-  .hero { grid-template-columns: 1fr; min-height: auto; }
-  .hero-media { aspect-ratio: 4/3; }
+  .hero { min-height: 78svh; }
+  .hero::before { background: linear-gradient(0deg, rgba(16,16,16,.97) 5%, rgba(16,16,16,.55) 60%, rgba(16,16,16,.25) 100%); }
+  .features { grid-template-columns: 1fr 1fr; }
+  .feature:nth-child(2) { border-right: 0; }
+  .feature:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+  .insta, .visit { grid-template-columns: 1fr; }
   .shop-layout { grid-template-columns: 1fr; }
-  .filters { display: none; }
-  .filters.open { display: block; }
+  /* Filters become a bottom sheet on phones/tablets */
+  .filters { position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; max-height: 82vh; overflow-y: auto; background: var(--surface); border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; padding: 12px 20px 24px; transform: translateY(105%); transition: transform .35s var(--ease); box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
+  .filters.open { transform: none; }
+  .sheet-head { display: flex !important; }
   .filter-toggle { display: inline-flex; }
+  /* Bottom tab bar */
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: rgba(16,16,16,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 8px; font-size: .66rem; text-decoration: none; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; position: relative; }
+  .tabbar a.active { color: var(--text); }
+  .tabbar a.active::before { content: ""; position: absolute; top: 0; width: 28px; height: 2px; background: var(--accent); }
+  .tabbar svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+  .tabbar .badge { top: 4px; right: calc(50% - 22px); }
+  #store { padding-bottom: 64px; }
+  .fab-wa { bottom: 80px; width: 50px; height: 50px; }
+  .toast-wrap { bottom: 140px; left: 16px; right: 16px; align-items: center; }
+  .nav-icons .hide-mobile { display: none; }
   .pdp, .story, .newsletter, .two-col, .panel-grid { grid-template-columns: 1fr; }
   .admin { grid-template-columns: 1fr; }
   .admin-side { position: fixed; z-index: 80; left: 0; top: 0; width: 240px; transform: translateX(-100%); }
@@ -368,7 +426,16 @@ td .input { padding: 6px 8px; min-width: 60px; }
 }
 @media (max-width: 600px) {
   .grid { grid-template-columns: repeat(2, 1fr); gap: 20px 10px; }
-  .card-actions { opacity: 1; transform: none; position: static; margin-top: 8px; }
+  .card-actions { display: none; }
+  .features { grid-template-columns: 1fr 1fr; }
+  .feature { padding: 18px 16px; }
+  .section-head h2 { font-size: 2rem; }
+  /* Sticky add-to-bag bar on product pages */
+  .pdp-actions { position: sticky; bottom: 64px; z-index: 5; background: var(--bg); padding: 10px 0; margin: 12px 0; border-top: 1px solid var(--border); }
+  .pdp-actions .btn { min-height: 46px; padding: 10px 14px; }
+  .collections { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .collection-card { scroll-snap-align: start; }
+  .hero-ctas .btn { flex: 1; }
   .form-grid { grid-template-columns: 1fr; }
   .newsletter form, .search-panel form { flex-direction: column; }
   .footer-grid { grid-template-columns: 1fr; }
@@ -410,13 +477,13 @@ td .input { padding: 6px 8px; min-width: 60px; }
         <button class="icon-btn" id="searchToggle" aria-label="Search products" aria-expanded="false">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         </button>
-        <a class="icon-btn" href="#/wishlist" aria-label="Wishlist">
+        <a class="icon-btn hide-mobile" href="#/wishlist" aria-label="Wishlist">
           <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
-          <span class="badge" id="wishCount">0</span>
+          <span class="badge wish-count">0</span>
         </a>
         <a class="icon-btn" href="#/cart" aria-label="Shopping bag">
           <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-          <span class="badge" id="cartCount">0</span>
+          <span class="badge cart-count">0</span>
         </a>
         <button class="icon-btn menu-toggle" id="menuOpen" aria-label="Open menu">
           <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
@@ -445,6 +512,15 @@ td .input { padding: 6px 8px; min-width: 60px; }
     <a href="#/policies">Policies</a>
     <a href="#/admin">Admin (demo)</a>
   </nav>
+
+  <!-- Mobile bottom tab bar (shown under 860px) -->
+  <nav class="tabbar" aria-label="Quick navigation">
+    <a href="#/" data-tab-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</a>
+    <a href="#/shop" data-tab-nav="shop"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Shop</a>
+    <a href="#/wishlist" data-tab-nav="wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Saved<span class="badge wish-count">0</span></a>
+    <a href="#/cart" data-tab-nav="cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Bag<span class="badge cart-count">0</span></a>
+  </nav>
+  <button class="fab-wa" id="fabWa" aria-label="Chat with Wakhra Swag on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.2 1.5z"/></svg></button>
 
   <!-- Every page is rendered into this <main> by the router in JavaScript -->
   <main id="main" tabindex="-1"></main>
@@ -487,7 +563,7 @@ td .input { padding: 6px 8px; min-width: 60px; }
       <div class="footer-word" aria-hidden="true">WAKHRA</div>
       <div class="footer-bottom">
         <span>© <span id="year"></span> Wakhra Swag. Website prototype by Siddhak Arora (Roll No. 26121230).</span>
-        <span>Products shown are demonstration items, not real inventory.</span>
+        <span>Products shown are demonstration items, not real inventory. Photos: Unsplash stock images.</span>
       </div>
     </div>
   </footer>
@@ -553,6 +629,8 @@ const DEFAULT_SETTINGS = {
   shippingCharge: 99,                       // DEMO value — policy not yet confirmed by owner
   freeShippingAbove: 1999,                  // DEMO value
   lowStockThreshold: 5,
+  openHour: 11,                             // 11 AM (24-hour clock, India time)
+  closeHour: 23,                            // 11 PM
   codEnabled: true                          // show "Cash on Delivery" in demo checkout
 };
 
@@ -562,17 +640,22 @@ const DEFAULT_SETTINGS = {
    Replace with the real catalogue when the owner supplies it.
    stock is tracked per size: { S: 4, M: 6 } means 4 small, 6 medium.
    ================================================================= */
+// Builds a stock-photo URL (free Unsplash images, used until real product photos arrive)
+function photo(id, width = 900) {
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=75`;
+}
+
 const DEFAULT_PRODUCTS = [
-  { id: "WS001", name: "Oversized Graphic Tee", category: "T-shirts", gender: "Men", price: 799, salePrice: 599, sizes: ["S","M","L","XL"], stock: { S: 4, M: 8, L: 6, XL: 2 }, image: "assets/images/product-1.svg", description: "Heavyweight oversized tee with a dropped shoulder and bold back print. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-11-28", available: true, isDemo: true },
-  { id: "WS002", name: "Boxy Resort Shirt", category: "Shirts", gender: "Men", price: 1299, salePrice: null, sizes: ["M","L","XL"], stock: { M: 5, L: 4, XL: 3 }, image: "assets/images/product-2.svg", description: "Relaxed camp-collar shirt in a breathable fabric. Demo product description.", isNew: false, bestseller: true, dateAdded: "2026-10-10", available: true, isDemo: true },
-  { id: "WS003", name: "Heavy Fleece Hoodie", category: "Hoodies", gender: "Unisex", price: 1899, salePrice: 1599, sizes: ["S","M","L","XL"], stock: { S: 2, M: 6, L: 5, XL: 0 }, image: "assets/images/product-3.svg", description: "Brushed fleece hoodie with kangaroo pocket. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-12-01", available: true, isDemo: true },
-  { id: "WS004", name: "Straight Fit Denim", category: "Bottomwear", gender: "Men", price: 1499, salePrice: null, sizes: ["30","32","34","36"], stock: { "30": 3, "32": 7, "34": 5, "36": 2 }, image: "assets/images/product-4.svg", description: "Mid-blue straight-leg jeans with a clean finish. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-09-15", available: true, isDemo: true },
-  { id: "WS005", name: "Utility Cargo Pants", category: "Bottomwear", gender: "Unisex", price: 1599, salePrice: null, sizes: ["S","M","L"], stock: { S: 3, M: 4, L: 4 }, image: "assets/images/product-5.svg", description: "Six-pocket cargos with adjustable hem. Demo product description.", isNew: true, bestseller: false, dateAdded: "2026-11-20", available: true, isDemo: true },
-  { id: "WS006", name: "Satin Slip Dress", category: "Dresses", gender: "Women", price: 1799, salePrice: 1399, sizes: ["XS","S","M","L"], stock: { XS: 2, S: 4, M: 3, L: 1 }, image: "assets/images/product-6.svg", description: "Bias-cut satin midi dress. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-11-30", available: true, isDemo: true },
-  { id: "WS007", name: "Ribbed Crop Top", category: "T-shirts", gender: "Women", price: 699, salePrice: null, sizes: ["XS","S","M"], stock: { XS: 5, S: 6, M: 4 }, image: "assets/images/product-7.svg", description: "Stretch rib-knit crop top. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-10-25", available: true, isDemo: true },
-  { id: "WS008", name: "Washed Logo Cap", category: "Accessories", gender: "Unisex", price: 599, salePrice: null, sizes: ["Free"], stock: { Free: 12 }, image: "assets/images/product-8.svg", description: "Six-panel washed cotton cap. Demo product description.", isNew: false, bestseller: true, dateAdded: "2026-08-12", available: true, isDemo: true },
-  { id: "WS009", name: "Mini Leather-look Bag", category: "Accessories", gender: "Women", price: 1199, salePrice: null, sizes: ["Free"], stock: { Free: 0 }, image: "assets/images/product-9.svg", description: "Compact shoulder bag with gold-tone hardware. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-09-01", available: true, isDemo: true },
-  { id: "WS010", name: "Bomber Jacket", category: "Jackets", gender: "Men", price: 2499, salePrice: 1999, sizes: ["M","L","XL"], stock: { M: 2, L: 3, XL: 2 }, image: "assets/images/product-10.svg", description: "Padded bomber with ribbed cuffs. Demo product description.", isNew: true, bestseller: false, dateAdded: "2026-12-04", available: true, isDemo: true }
+  { id: "WS001", name: "Oversized Graphic Tee", category: "T-shirts", gender: "Men", price: 799, salePrice: 599, sizes: ["S","M","L","XL"], stock: { S: 4, M: 8, L: 6, XL: 2 }, image: photo("photo-1503341504253-dff4815485f1"), description: "Heavyweight oversized tee with a dropped shoulder and bold back print. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-11-28", available: true, isDemo: true },
+  { id: "WS002", name: "Boxy Resort Shirt", category: "Shirts", gender: "Men", price: 1299, salePrice: null, sizes: ["M","L","XL"], stock: { M: 5, L: 4, XL: 3 }, image: photo("photo-1596755094514-f87e34085b2c"), description: "Relaxed camp-collar shirt in a breathable fabric. Demo product description.", isNew: false, bestseller: true, dateAdded: "2026-10-10", available: true, isDemo: true },
+  { id: "WS003", name: "Heavy Fleece Hoodie", category: "Hoodies", gender: "Unisex", price: 1899, salePrice: 1599, sizes: ["S","M","L","XL"], stock: { S: 2, M: 6, L: 5, XL: 0 }, image: photo("photo-1556821840-3a63f95609a7"), description: "Brushed fleece hoodie with kangaroo pocket. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-12-01", available: true, isDemo: true },
+  { id: "WS004", name: "Straight Fit Denim", category: "Bottomwear", gender: "Men", price: 1499, salePrice: null, sizes: ["30","32","34","36"], stock: { "30": 3, "32": 7, "34": 5, "36": 2 }, image: photo("photo-1542272604-787c3835535d"), description: "Mid-blue straight-leg jeans with a clean finish. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-09-15", available: true, isDemo: true },
+  { id: "WS005", name: "Utility Cargo Pants", category: "Bottomwear", gender: "Unisex", price: 1599, salePrice: null, sizes: ["S","M","L"], stock: { S: 3, M: 4, L: 4 }, image: photo("photo-1517438476312-10d79c077509"), description: "Six-pocket cargos with adjustable hem. Demo product description.", isNew: true, bestseller: false, dateAdded: "2026-11-20", available: true, isDemo: true },
+  { id: "WS006", name: "Satin Slip Dress", category: "Dresses", gender: "Women", price: 1799, salePrice: 1399, sizes: ["XS","S","M","L"], stock: { XS: 2, S: 4, M: 3, L: 1 }, image: photo("photo-1595777457583-95e059d581b8"), description: "Bias-cut satin midi dress. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-11-30", available: true, isDemo: true },
+  { id: "WS007", name: "Ribbed Crop Top", category: "T-shirts", gender: "Women", price: 699, salePrice: null, sizes: ["XS","S","M"], stock: { XS: 5, S: 6, M: 4 }, image: photo("photo-1529139574466-a303027c1d8b"), description: "Stretch rib-knit crop top. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-10-25", available: true, isDemo: true },
+  { id: "WS008", name: "Washed Logo Cap", category: "Accessories", gender: "Unisex", price: 599, salePrice: null, sizes: ["Free"], stock: { Free: 12 }, image: photo("photo-1588850561407-ed78c282e89b"), description: "Six-panel washed cotton cap. Demo product description.", isNew: false, bestseller: true, dateAdded: "2026-08-12", available: true, isDemo: true },
+  { id: "WS009", name: "Mini Leather-look Bag", category: "Accessories", gender: "Women", price: 1199, salePrice: null, sizes: ["Free"], stock: { Free: 0 }, image: photo("photo-1548036328-c9fa89d128fa"), description: "Compact shoulder bag with gold-tone hardware. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-09-01", available: true, isDemo: true },
+  { id: "WS010", name: "Bomber Jacket", category: "Jackets", gender: "Men", price: 2499, salePrice: 1999, sizes: ["M","L","XL"], stock: { M: 2, L: 3, XL: 2 }, image: photo("photo-1551028719-00167b16eac5"), description: "Padded bomber with ribbed cuffs. Demo product description.", isNew: true, bestseller: false, dateAdded: "2026-12-04", available: true, isDemo: true }
 ];
 
 /* =================================================================
@@ -642,12 +725,32 @@ function openModal(html) {
 }
 function closeModal() { $("#modal").classList.remove("open"); }
 
-// If an image fails to load, show the fallback instead of a broken icon
+// If a photo fails to load (offline, link removed), swap in a designed
+// placeholder tile made from an inline SVG, so no broken image ever shows.
+function fallbackTile(label) {
+  const colours = ["#2a2140", "#1f2a2a", "#2b1d1d", "#1a2233", "#2d1a26", "#262619"];
+  const bg = colours[label.length % colours.length];
+  const text = esc(label.toUpperCase()).slice(0, 26);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="#101010"/></linearGradient></defs>
+    <rect width="400" height="500" fill="url(#g)"/>
+    <text x="200" y="290" font-family="Arial Black,Arial" font-weight="900" font-size="170" fill="#9B70FF" opacity=".14" text-anchor="middle">WS</text>
+    <text x="28" y="440" font-family="Arial" font-weight="700" font-size="22" fill="#F5F2ED">${text}</text>
+    <text x="28" y="470" font-family="Arial" font-size="13" fill="#A7A7A7" letter-spacing="3">PHOTO COMING SOON</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
 document.addEventListener("error", e => {
-  if (e.target.tagName === "IMG" && !e.target.src.includes("fallback.svg")) {
-    e.target.src = "assets/images/fallback.svg";
-  }
+  const img = e.target;
+  if (img.tagName === "IMG" && !img.src.startsWith("data:")) img.src = fallbackTile(img.alt || "Wakhra Swag");
 }, true);
+
+// Is the store open right now? Uses India time and the hours in settings.
+function storeStatus() {
+  const hour = Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false })) % 24;
+  const open = hour >= settings.openHour && hour < settings.closeHour;
+  const fmt = h => `${h % 12 || 12} ${h < 12 || h === 24 ? "AM" : "PM"}`;
+  return open ? { open, text: `Open now · closes ${fmt(settings.closeHour)}` } : { open, text: `Closed now · opens ${fmt(settings.openHour)}` };
+}
 
 // Heart and bag icons reused in templates
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
@@ -657,15 +760,18 @@ const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-
    ================================================================= */
 function updateBadges() {
   const cartQty = cart.reduce((sum, item) => sum + item.qty, 0);
-  setBadge("#cartCount", cartQty);
-  setBadge("#wishCount", wishlist.length);
+  setBadge(".cart-count", cartQty);
+  setBadge(".wish-count", wishlist.length);
 }
+// Updates every badge with this class (header + mobile tab bar); hides it at 0
 function setBadge(sel, value) {
-  const el = $(sel);
-  if (el.textContent !== String(value)) {
-    el.textContent = value;
-    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); // restart animation
-  }
+  $$(sel).forEach(el => {
+    el.hidden = value === 0;
+    if (el.textContent !== String(value)) {
+      el.textContent = value;
+      el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); // restart animation
+    }
+  });
 }
 
 // How many of this product/size are already in the cart
@@ -774,7 +880,7 @@ function productCard(p) {
   return `
   <article class="card">
     <div class="card-media" data-view="${esc(p.id)}">
-      <img src="${esc(p.image)}" alt="${esc(p.name)} (demo image)" loading="lazy">
+      <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">
       <div class="card-tags">
         ${p.isDemo ? '<span class="pill">Demo</span>' : ""}
         ${p.salePrice ? '<span class="pill sale">Sale</span>' : ""}
@@ -834,6 +940,8 @@ function router() {
 }
 function setActiveNav(page) {
   $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === page));
+  $$("[data-tab-nav]").forEach(a => a.classList.toggle("active", a.dataset.tabNav === (page === "product" ? "shop" : page)));
+  $("#fabWa").hidden = ["cart", "checkout", "product"].includes(page);
 }
 window.addEventListener("hashchange", router);
 
@@ -854,11 +962,14 @@ function renderHome() {
   const newArrivals = products.filter(p => p.isNew).slice(0, 4);
   const best = products.filter(p => p.bestseller).slice(0, 4);
   const words = ["Imported", "Streetwear", "Zirakpur", "Wear your identity", "Men", "Women", "Accessories", "Gen Z"];
+  const status = storeStatus();
   const marquee = [...words, ...words].map(w => `<span>${esc(w)}</span>`).join("✦");
 
   $("#main").innerHTML = `
   <section class="hero">
+    <div class="hero-bg"><img src="${photo("photo-1515886657613-9f3515b0c78f", 1800)}" alt="Streetwear look" fetchpriority="high"></div>
     <div class="hero-text">
+      <span class="open-badge ${status.open ? "" : "closed"}"><span class="dot"></span>${status.text}</span>
       <p class="eyebrow">Imported fashion · VIP Road, Zirakpur</p>
       <h1><span class="line"><span>Wear</span></span><span class="line"><span>Your</span></span><span class="line"><span>Identity.</span></span></h1>
       <p>Wakhra Swag brings imported fashion and clothing from around the world to Zirakpur. Styles that don't look like everyone else's.</p>
@@ -867,33 +978,37 @@ function renderHome() {
         <a href="${esc(settings.instagram)}" target="_blank" rel="noopener" class="btn btn-outline">Follow on Instagram ↗</a>
       </div>
     </div>
-    <div class="hero-media">
-      <img src="assets/images/hero.svg" alt="Editorial artwork of an oversized tee in Wakhra Swag colours">
-      <div class="hero-meta"><span>Proposed identity</span><span>Demo artwork</span></div>
-    </div>
+    <span class="hero-credit">Stock photo · for illustration</span>
   </section>
 
   <div class="marquee" aria-hidden="true"><div class="marquee-track">${marquee}</div></div>
 
+  <section class="features">
+    <div class="feature"><span class="num">01</span><b>Imported fashion</b><span>Pieces sourced from around the world</span></div>
+    <div class="feature"><span class="num">02</span><b>Wakhra styles</b><span>Looks you won't see on everyone</span></div>
+    <div class="feature"><span class="num">03</span><b>Open till 11 PM</b><span>Every day from 11 AM</span></div>
+    <div class="feature"><span class="num">04</span><b>Order on WhatsApp</b><span>Pick a size, send, done</span></div>
+  </section>
+
   <section class="section container">
     <div class="notice"><strong>Prototype notice:</strong> the products, prices and stock shown on this site are <strong>demonstration data</strong> until Wakhra Swag supplies its real catalogue.</div>
-    <div class="section-head reveal"><h2>New arrivals</h2><a href="#/shop?sort=newest" class="link-btn">View all →</a></div>
+    <div class="section-head reveal"><div><span class="idx">01 — Just in</span><h2>New arrivals</h2></div><a href="#/shop?sort=newest" class="link-btn">View all →</a></div>
     <div class="grid">${newArrivals.map(productCard).join("")}</div>
   </section>
 
   <section class="section container" style="padding-top:0">
-    <div class="section-head reveal"><h2>Shop by collection</h2></div>
+    <div class="section-head reveal"><div><span class="idx">02 — Browse</span><h2>Shop by collection</h2></div></div>
     <div class="collections reveal">
-      ${[["Men","collection-men"],["Women","collection-women"],["Accessories","collection-accessories"],["Hoodies","collection-streetwear"]].map(([name, img]) => `
+      ${[["Men","photo-1516826957135-700dedea698c"],["Women","photo-1483985988355-763728e1935b"],["Accessories","photo-1584917865442-de89df76afd3"],["Hoodies","photo-1556821840-3a63f95609a7"]].map(([name, img]) => `
         <a class="collection-card" href="#/shop?cat=${encodeURIComponent(name)}">
-          <img src="assets/images/${img}.svg" alt="${name} collection (demo artwork)" loading="lazy">
+          <img src="${photo(img, 700)}" alt="${name} collection" loading="lazy">
           <div class="label"><span class="eyebrow">Collection</span><h3>${name}</h3></div>
         </a>`).join("")}
     </div>
   </section>
 
   <section class="section container" style="padding-top:0">
-    <div class="section-head reveal"><h2>Best sellers</h2><span class="demo-tag">Demo ranking</span></div>
+    <div class="section-head reveal"><div><span class="idx">03 — Popular</span><h2>Best sellers</h2></div><span class="demo-tag">Demo ranking</span></div>
     <div class="grid">${best.map(productCard).join("")}</div>
   </section>
 
@@ -907,11 +1022,20 @@ function renderHome() {
     </div>
   </section>
 
-  <section class="promo reveal">
-    <p class="eyebrow" style="color:var(--bg)">Visit the store</p>
-    <h2>Open daily<br>11 AM – 11 PM</h2>
-    <p>VIP Road, Zirakpur</p>
-    <a class="btn" href="#/contact">Get directions & contact</a>
+  <section class="container reveal">
+    <div class="insta">
+      <div>
+        <span class="idx">04 — Follow</span>
+        <h2>@wakhra_swag_zrk</h2>
+        <p class="muted">New drops and in-store looks are posted on Instagram first.</p>
+      </div>
+      <div style="position:relative;z-index:1"><a class="btn btn-accent" href="${esc(settings.instagram)}" target="_blank" rel="noopener">Open Instagram ↗</a></div>
+    </div>
+  </section>
+
+  <section class="section container reveal">
+    <div class="section-head"><div><span class="idx">05 — Visit</span><h2>Find the store</h2></div></div>
+    ${visitBlock()}
   </section>
 
   <section class="section container newsletter reveal">
@@ -935,6 +1059,27 @@ function renderHome() {
   });
 }
 
+// Store info + map, used on Home and Contact
+function visitBlock() {
+  const status = storeStatus();
+  return `<div class="visit">
+    <div class="visit-info">
+      <span class="open-badge ${status.open ? "" : "closed"}"><span class="dot"></span>${status.text}</span>
+      <ul class="info-list">
+        <li><span>Address</span>${esc(settings.address)}</li>
+        <li><span>Hours</span>${esc(settings.hours)}</li>
+        <li><span>Phone / WhatsApp</span><a href="tel:+${esc(settings.whatsappNumber)}">${esc(settings.phoneDisplay)}</a></li>
+      </ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Wakhra Swag VIP Road Zirakpur")}" target="_blank" rel="noopener">Directions ↗</a>
+        <a class="btn btn-sm btn-outline" href="tel:+${esc(settings.whatsappNumber)}">Call</a>
+      </div>
+    </div>
+    <iframe class="map-frame" title="Map of VIP Road, Zirakpur" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://maps.google.com/maps?q=${encodeURIComponent("VIP Road, Zirakpur, Punjab")}&z=14&output=embed"></iframe>
+  </div>`;
+}
+
 // ---------- SHOP ----------
 // Filter state lives in this object while the shop page is open
 let shopState = { search: "", category: "All", size: "All", maxPrice: 3000, sort: "featured", inStockOnly: false };
@@ -953,6 +1098,7 @@ function renderShop(_, query) {
   <section class="page-hero container"><p class="eyebrow">Collection</p><h1>Shop</h1></section>
   <div class="container shop-layout">
     <aside class="filters" id="filters" aria-label="Filters">
+      <div class="sheet-head"><h3 style="margin:10px 0 4px">Filters</h3><button class="btn btn-sm btn-accent" id="sheetDone">Show results</button></div>
       <div class="field"><label for="shopSearch">Search</label><input class="input" id="shopSearch" type="search" value="${esc(shopState.search)}" placeholder="Search products"></div>
       <h4>Category</h4>
       <div class="chip-row" id="catChips">${categories.map(c => `<button class="chip ${c === shopState.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
@@ -987,7 +1133,8 @@ function renderShop(_, query) {
   $("#priceRange").addEventListener("input", e => { shopState.maxPrice = Number(e.target.value); $("#priceLabel").textContent = money(shopState.maxPrice); applyFilters(); });
   $("#stockOnly").addEventListener("change", e => { shopState.inStockOnly = e.target.checked; applyFilters(); });
   $("#sortSelect").addEventListener("change", e => { shopState.sort = e.target.value; applyFilters(); });
-  $("#filterToggle").addEventListener("click", () => $("#filters").classList.toggle("open"));
+  $("#filterToggle").addEventListener("click", () => $("#filters").classList.add("open"));
+  $("#sheetDone").addEventListener("click", () => $("#filters").classList.remove("open"));
   $("#clearFilters").addEventListener("click", () => {
     shopState = { search: "", category: "All", size: "All", maxPrice: maxP, sort: "featured", inStockOnly: false };
     location.hash = "#/shop"; renderShop(null, new URLSearchParams());
@@ -1031,7 +1178,7 @@ function productDetailHTML(p, compact = false) {
     totalStock(p) <= settings.lowStockThreshold ? `<span class="low">Only ${totalStock(p)} left</span>` : `${totalStock(p)} in stock`;
   return `
   <div class="pdp" data-pdp="${esc(p.id)}" style="${compact ? "padding-top:0" : ""}">
-    <div class="pdp-media"><img src="${esc(p.image)}" alt="${esc(p.name)} (demo image)"></div>
+    <div class="pdp-media"><img src="${esc(p.image)}" alt="${esc(p.name)}"></div>
     <div>
       ${p.isDemo ? '<span class="demo-tag">Demo product — not real inventory</span>' : ""}
       <p class="card-cat" style="margin-top:12px">${esc(p.gender)} · ${esc(p.category)}</p>
@@ -1406,7 +1553,8 @@ function renderContact() {
         <button class="btn" type="submit">Send (demo)</button>
       </form>
     </div>
-  </div>`;
+  </div>
+  <div class="container">${visitBlock()}</div>`;
   $("#contactWa").addEventListener("click", () => openWhatsApp(`Hi ${settings.storeName}! I have a question.`));
   $("#contactForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -1561,7 +1709,7 @@ function adminProducts() {
 // Add / edit product form shown in the modal
 function productForm(p) {
   const isNew = !p;
-  const d = p || { id: nextProductId(), name: "", category: "T-shirts", gender: "Unisex", price: "", salePrice: "", sizes: ["S","M","L"], stock: {}, image: "assets/images/product-1.svg", description: "", available: true, isDemo: true };
+  const d = p || { id: nextProductId(), name: "", category: "T-shirts", gender: "Unisex", price: "", salePrice: "", sizes: ["S","M","L"], stock: {}, image: photo("photo-1521572163474-6864f9cf17ab"), description: "", available: true, isDemo: true };
   const stockStr = d.sizes.map(s => `${s}:${d.stock[s] ?? 0}`).join(", ");
   openModal(`
     <h2>${isNew ? "Add product" : "Edit " + esc(d.name)}</h2>
@@ -1764,6 +1912,7 @@ $("#searchForm").addEventListener("submit", e => {
   $("#searchPanel").classList.remove("open");
   location.hash = "#/shop?q=" + encodeURIComponent(q);
 });
+$("#fabWa").addEventListener("click", () => openWhatsApp(`Hi ${settings.storeName}! I found you on your website.`));
 $("#menuOpen").addEventListener("click", () => $("#mobileMenu").classList.add("open"));
 $("#menuClose").addEventListener("click", () => $("#mobileMenu").classList.remove("open"));
 $("#modalClose").addEventListener("click", closeModal);
