@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="800" height="1000">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1d1d"/><stop offset="1" stop-color="#101010"/></linearGradient></defs>
+<rect width="400" height="500" fill="url(#g)"/>
+<text x="200" y="300" font-family="Arial Black,Arial" font-weight="900" font-size="150" fill="#ff8a65" opacity=".07" text-anchor="middle">WS</text>
+<ellipse cx="200" cy="440" rx="130" ry="14" fill="#000" opacity=".45"/>
+<path d="M120 120 Q150 70 200 70 Q250 70 280 120 L335 260 L300 275 L282 210 L282 410 L118 410 L118 210 L100 275 L65 260 Z M160 120 Q200 160 240 120" fill="#ff8a65" stroke="#101010" stroke-width="3" stroke-linejoin="round" opacity=".92"/>
+<rect x="14" y="14" width="104" height="24" fill="#101010" opacity=".75"/>
+<text x="66" y="31" font-family="Arial" font-size="12" font-weight="700" fill="#f5f2ed" text-anchor="middle" letter-spacing="2">DEMO IMAGE</text>
+</svg>

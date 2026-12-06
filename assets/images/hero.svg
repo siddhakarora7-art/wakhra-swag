@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<rect width="800" height="1000" fill="#151515"/>
+<circle cx="560" cy="300" r="260" fill="#9B70FF" opacity=".9"/>
+<rect x="80" y="560" width="300" height="300" fill="#252525"/>
+<path d="M300 300 L390 260 Q440 300 490 260 L580 300 L660 420 L600 455 L585 430 L585 860 L295 860 L295 430 L280 455 L220 420 Z" fill="#F5F2ED" stroke="#101010" stroke-width="6"/>
+<text x="440" y="560" font-family="Arial Black,Arial" font-size="64" font-weight="900" fill="#101010" text-anchor="middle">WAKHRA</text>
+<text x="40" y="960" font-family="Arial" font-size="18" fill="#A7A7A7" letter-spacing="4">DEMO ARTWORK — NOT A PRODUCT PHOTO</text>
+</svg>

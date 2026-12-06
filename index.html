@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wakhra Swag — Imported Fashion, Zirakpur</title>
+<meta name="description" content="Wakhra Swag — imported fashion and clothing store on VIP Road, Zirakpur. Academic web development project prototype.">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<!-- Chart.js is only used by the admin analytics charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
+<style>
+/* =========================================================
+   1. DESIGN TOKENS (colours, fonts, spacing)
+   ========================================================= */
+:root {
+  --bg: #101010;
+  --surface: #1B1B1B;
+  --surface-2: #252525;
+  --text: #F5F2ED;
+  --muted: #A7A7A7;
+  --accent: #9B70FF;
+  --border: #333333;
+  --danger: #ff6b6b;
+  --success: #5fd38d;
+  --font-head: "Space Grotesk", Arial, sans-serif;
+  --font-body: "Inter", Arial, sans-serif;
+  --max: 1280px;
+  --pad: clamp(16px, 4vw, 40px);
+  --radius: 4px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* =========================================================
+   2. BASE STYLES
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.05; margin: 0 0 .5em; letter-spacing: -.02em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.container { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+.muted { color: var(--muted); }
+.eyebrow { font-family: var(--font-head); text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: var(--accent); }
+.section { padding: clamp(56px, 9vw, 110px) 0; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+.section-head h2 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Demo label — used everywhere fictional data appears */
+.demo-tag {
+  display: inline-block; font-size: .65rem; letter-spacing: .15em; text-transform: uppercase;
+  border: 1px dashed var(--accent); color: var(--accent); padding: 2px 8px; font-weight: 600;
+}
+.notice {
+  border: 1px dashed var(--border); background: var(--surface); padding: 14px 16px;
+  font-size: .9rem; color: var(--muted); margin: 16px 0;
+}
+.notice strong { color: var(--text); }
+
+/* =========================================================
+   3. BUTTONS & FORM ELEMENTS
+   ========================================================= */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 26px; min-height: 48px; border: 1px solid var(--text); background: var(--text); color: var(--bg);
+  font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem;
+  cursor: pointer; text-decoration: none; border-radius: var(--radius);
+  transition: background .25s var(--ease), color .25s var(--ease), transform .2s var(--ease);
+}
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn:active { transform: scale(.97); }
+.btn-outline { background: transparent; color: var(--text); }
+.btn-outline:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn-accent:hover { background: var(--text); border-color: var(--text); }
+.btn-whatsapp { background: #25D366; border-color: #25D366; color: #0b1f12; }
+.btn-whatsapp:hover { background: var(--text); border-color: var(--text); }
+.btn-sm { padding: 8px 14px; min-height: 36px; font-size: .72rem; }
+.btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: var(--bg); border-color: var(--danger); }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 4px; }
+.link-btn:hover { color: var(--text); }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field label { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.input, select.input, textarea.input {
+  background: var(--surface); border: 1px solid var(--border); padding: 12px 14px; border-radius: var(--radius); width: 100%;
+}
+.input:focus { border-color: var(--accent); outline: none; }
+.input.invalid { border-color: var(--danger); }
+.error-text { color: var(--danger); font-size: .8rem; min-height: 1em; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+/* =========================================================
+   4. HEADER / NAVIGATION
+   ========================================================= */
+.announce { background: var(--accent); color: var(--bg); text-align: center; font-size: .78rem; font-weight: 600; padding: 8px 12px; letter-spacing: .05em; }
+.header { position: sticky; top: 0; z-index: 50; background: rgba(16,16,16,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.nav { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+
+/* Typographic wordmark (proposed identity) */
+.logo { text-decoration: none; display: inline-flex; flex-direction: column; line-height: .85; font-family: var(--font-head); font-weight: 700; }
+.logo .w1 { font-size: 1.5rem; letter-spacing: -.04em; }
+.logo .w2 { font-size: .72rem; letter-spacing: .62em; color: var(--accent); padding-left: 2px; }
+.logo .w1 span { color: var(--accent); }
+
+.nav-links { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+.nav-links a { text-decoration: none; font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; position: relative; padding: 6px 0; }
+.nav-links a::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--accent); transition: width .3s var(--ease); }
+.nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+.nav-icons { display: flex; gap: 6px; align-items: center; }
+.icon-btn { position: relative; background: none; border: 0; cursor: pointer; padding: 10px; display: inline-flex; color: var(--text); text-decoration: none; }
+.icon-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+.icon-btn:hover { color: var(--accent); }
+.badge { position: absolute; top: 2px; right: 0; background: var(--accent); color: var(--bg); font-size: .65rem; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 4px; }
+.badge.bump { animation: bump .4s var(--ease); }
+@keyframes bump { 50% { transform: scale(1.45); } }
+.menu-toggle { display: none; }
+
+/* Search bar that drops down under the header */
+.search-panel { max-height: 0; overflow: hidden; transition: max-height .35s var(--ease); border-top: 1px solid transparent; }
+.search-panel.open { max-height: 120px; border-top-color: var(--border); }
+.search-panel form { display: flex; gap: 10px; padding: 16px 0; }
+
+/* Mobile menu drawer */
+.mobile-menu { position: fixed; inset: 0; z-index: 90; background: var(--bg); transform: translateX(100%); transition: transform .4s var(--ease); padding: 90px var(--pad) 40px; display: flex; flex-direction: column; gap: 6px; visibility: hidden; }
+.mobile-menu.open { transform: translateX(0); visibility: visible; }
+.mobile-menu a { font-family: var(--font-head); font-size: 2.2rem; text-decoration: none; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.mobile-menu .close { position: absolute; top: 18px; right: var(--pad); }
+
+/* =========================================================
+   5. HOMEPAGE
+   ========================================================= */
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; min-height: calc(100vh - 106px); border-bottom: 1px solid var(--border); }
+.hero-text { padding: clamp(32px, 6vw, 80px) var(--pad); display: flex; flex-direction: column; justify-content: center; }
+.hero h1 { font-size: clamp(3.2rem, 10vw, 9rem); text-transform: uppercase; line-height: .85; letter-spacing: -.05em; margin-bottom: 24px; }
+.hero h1 .line { display: block; overflow: hidden; }
+.hero h1 .line span { display: inline-block; animation: rise 1s var(--ease) both; }
+.hero h1 .line:nth-child(2) span { animation-delay: .12s; color: var(--accent); }
+.hero h1 .line:nth-child(3) span { animation-delay: .24s; -webkit-text-stroke: 1.5px var(--text); color: transparent; }
+@keyframes rise { from { transform: translateY(105%); } to { transform: translateY(0); } }
+.hero p { max-width: 460px; color: var(--muted); font-size: 1.05rem; animation: fade 1s .5s both; }
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; animation: fade 1s .65s both; }
+.hero-media { position: relative; overflow: hidden; background: var(--surface); }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; animation: zoomOut 1.6s var(--ease) both; }
+@keyframes zoomOut { from { transform: scale(1.15); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fade { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.hero-meta { position: absolute; left: 20px; bottom: 20px; right: 20px; display: flex; justify-content: space-between; font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; }
+
+.marquee { overflow: hidden; border-bottom: 1px solid var(--border); padding: 18px 0; white-space: nowrap; }
+.marquee-track { display: inline-block; animation: marquee 28s linear infinite; font-family: var(--font-head); font-size: clamp(1.2rem, 3vw, 2rem); text-transform: uppercase; }
+.marquee-track span { margin: 0 24px; }
+.marquee-track span:nth-child(even) { color: var(--accent); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.collections { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.collection-card { position: relative; aspect-ratio: 3/4; overflow: hidden; text-decoration: none; background: var(--surface); }
+.collection-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.collection-card:hover img { transform: scale(1.07); }
+.collection-card .label { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+.collection-card h3 { font-size: 1.5rem; margin: 0; text-transform: uppercase; }
+
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: center; }
+.story .big { font-family: var(--font-head); font-size: clamp(2rem, 5vw, 4rem); line-height: 1; text-transform: uppercase; }
+.promo { background: var(--accent); color: var(--bg); padding: clamp(40px, 7vw, 80px) var(--pad); text-align: center; }
+.promo h2 { font-size: clamp(2.2rem, 7vw, 5.5rem); text-transform: uppercase; }
+.promo .btn { background: var(--bg); color: var(--text); border-color: var(--bg); }
+.newsletter { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+.newsletter form { display: flex; gap: 10px; }
+
+/* Scroll reveal: elements start hidden and slide in when visible */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* =========================================================
+   6. PRODUCT CARDS & GRID
+   ========================================================= */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 16px; }
+.card { position: relative; display: flex; flex-direction: column; animation: fade .5s var(--ease) both; }
+.card-media { position: relative; aspect-ratio: 4/5; overflow: hidden; background: var(--surface); cursor: pointer; }
+.card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.card:hover .card-media img { transform: scale(1.06); }
+.card-tags { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.pill { background: var(--bg); color: var(--text); font-size: .65rem; padding: 3px 8px; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+.pill.sale { background: var(--accent); color: var(--bg); }
+.pill.out { background: var(--danger); color: var(--bg); }
+.wish-btn { position: absolute; top: 8px; right: 8px; background: rgba(16,16,16,.7); border: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--text); transition: transform .2s; }
+.wish-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.wish-btn.on svg { fill: var(--accent); stroke: var(--accent); }
+.wish-btn.pop { animation: bump .4s; }
+.card-actions { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; gap: 6px; opacity: 0; transform: translateY(10px); transition: .3s var(--ease); }
+.card:hover .card-actions, .card:focus-within .card-actions { opacity: 1; transform: none; }
+.card-actions .btn { flex: 1; padding: 10px; min-height: 40px; font-size: .7rem; }
+.card-body { padding-top: 12px; }
+.card-body h3 { font-size: 1rem; margin: 0 0 4px; font-weight: 500; }
+.card-body h3 a { text-decoration: none; }
+.card-cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.price { font-family: var(--font-head); font-weight: 700; }
+.price del { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: .9em; }
+
+/* =========================================================
+   7. SHOP PAGE (filters)
+   ========================================================= */
+.page-hero { padding: 56px 0 28px; border-bottom: 1px solid var(--border); }
+.page-hero h1 { font-size: clamp(2.8rem, 8vw, 6rem); text-transform: uppercase; margin: 0; }
+.shop-layout { display: grid; grid-template-columns: 240px 1fr; gap: 36px; padding-top: 32px; }
+.filters h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; margin: 22px 0 10px; color: var(--muted); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: transparent; border: 1px solid var(--border); padding: 7px 12px; cursor: pointer; font-size: .8rem; border-radius: var(--radius); transition: .2s; }
+.chip:hover { border-color: var(--text); }
+.chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.shop-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.shop-toolbar .input { width: auto; }
+.filter-toggle { display: none; }
+.empty { text-align: center; padding: 70px 20px; border: 1px dashed var(--border); }
+.empty h3 { font-size: 1.6rem; }
+
+/* =========================================================
+   8. PRODUCT DETAILS
+   ========================================================= */
+.pdp { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 64px); padding-top: 32px; }
+.pdp-media { background: var(--surface); aspect-ratio: 4/5; overflow: hidden; }
+.pdp-media img { width: 100%; height: 100%; object-fit: cover; }
+.pdp h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.pdp .price { font-size: 1.6rem; }
+.size-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.size-btn { min-width: 52px; height: 48px; border: 1px solid var(--border); background: transparent; cursor: pointer; font-weight: 600; border-radius: var(--radius); }
+.size-btn:hover:not([disabled]) { border-color: var(--text); }
+.size-btn.active { background: var(--text); color: var(--bg); }
+.size-btn[disabled] { opacity: .3; text-decoration: line-through; cursor: not-allowed; }
+.qty { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); }
+.qty button { width: 44px; height: 46px; background: none; border: 0; cursor: pointer; font-size: 1.2rem; }
+.qty input { width: 52px; text-align: center; background: none; border: 0; }
+.pdp-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin: 20px 0 10px; }
+.pdp-actions .btn-whatsapp { grid-column: 1 / -1; }
+.meta-list { list-style: none; padding: 0; margin: 20px 0; border-top: 1px solid var(--border); }
+.meta-list li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+
+/* =========================================================
+   9. CART, WISHLIST, CHECKOUT
+   ========================================================= */
+.cart-layout { display: grid; grid-template-columns: 1fr 360px; gap: 40px; padding-top: 32px; align-items: start; }
+.cart-item { display: grid; grid-template-columns: 96px 1fr auto; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); animation: fade .4s var(--ease) both; }
+.cart-item img { width: 96px; aspect-ratio: 4/5; object-fit: cover; background: var(--surface); }
+.cart-item h3 { font-size: 1rem; margin: 0; }
+.summary { background: var(--surface); padding: 24px; position: sticky; top: 96px; }
+.summary-row { display: flex; justify-content: space-between; padding: 8px 0; }
+.summary-row.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 14px; font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; }
+.summary .btn { width: 100%; margin-top: 10px; }
+
+.steps { display: flex; gap: 6px; margin: 28px 0; flex-wrap: wrap; }
+.step-dot { flex: 1; min-width: 90px; border-top: 3px solid var(--border); padding-top: 8px; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); transition: .3s; }
+.step-dot.done, .step-dot.current { border-color: var(--accent); color: var(--text); }
+.step-panel { animation: slideIn .45s var(--ease) both; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+.pay-option { display: flex; gap: 12px; align-items: center; border: 1px solid var(--border); padding: 16px; margin-bottom: 10px; cursor: pointer; border-radius: var(--radius); }
+.pay-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
+.step-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+.confirm-box { text-align: center; padding: 40px 20px; border: 1px solid var(--border); }
+.confirm-box .order-id { font-family: var(--font-head); font-size: 2rem; color: var(--accent); }
+
+/* =========================================================
+   10. ABOUT / CONTACT / POLICIES
+   ========================================================= */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); }
+.info-list { list-style: none; padding: 0; }
+.info-list li { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.info-list span { display: block; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.policy { padding: 28px 0; border-bottom: 1px solid var(--border); }
+.policy-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+
+/* =========================================================
+   11. FOOTER
+   ========================================================= */
+.footer { border-top: 1px solid var(--border); margin-top: 80px; padding: 56px 0 28px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 28px; }
+.footer h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.footer ul { list-style: none; padding: 0; margin: 0; }
+.footer li { margin: 8px 0; }
+.footer a { text-decoration: none; color: var(--muted); }
+.footer a:hover { color: var(--text); }
+.footer-bottom { border-top: 1px solid var(--border); margin-top: 40px; padding-top: 20px; font-size: .8rem; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.footer-word { font-family: var(--font-head); font-weight: 700; font-size: clamp(3rem, 14vw, 12rem); line-height: .8; letter-spacing: -.05em; color: var(--surface-2); margin-top: 40px; text-align: center; user-select: none; }
+
+/* =========================================================
+   12. MODAL & TOAST
+   ========================================================= */
+.modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.7); opacity: 0; visibility: hidden; transition: .3s var(--ease); }
+.modal.open { opacity: 1; visibility: visible; }
+.modal-box { background: var(--bg); border: 1px solid var(--border); width: min(900px, 100%); max-height: 90vh; overflow: auto; padding: 28px; position: relative; transform: translateY(20px) scale(.98); transition: .35s var(--ease); }
+.modal.open .modal-box { transform: none; }
+.modal-close { position: absolute; top: 10px; right: 10px; }
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: var(--text); color: var(--bg); padding: 12px 18px; font-weight: 600; font-size: .9rem; border-left: 4px solid var(--accent); animation: toastIn .35s var(--ease) both; max-width: 320px; }
+.toast.error { border-left-color: var(--danger); }
+@keyframes toastIn { from { opacity: 0; transform: translateX(40px); } }
+
+/* =========================================================
+   13. ADMIN DASHBOARD
+   ========================================================= */
+.admin { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+.admin-side { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; position: sticky; top: 0; height: 100vh; transition: transform .35s var(--ease); }
+.admin-side nav { display: flex; flex-direction: column; gap: 4px; margin-top: 28px; }
+.admin-side button { text-align: left; background: none; border: 0; padding: 12px 14px; cursor: pointer; border-radius: var(--radius); color: var(--muted); transition: .2s; }
+.admin-side button:hover { color: var(--text); background: var(--surface-2); }
+.admin-side button.active { color: var(--bg); background: var(--accent); }
+.admin-main { padding: 28px clamp(16px, 3vw, 40px); min-width: 0; }
+.admin-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.stat { background: var(--surface); border: 1px solid var(--border); padding: 18px; }
+.stat .num { font-family: var(--font-head); font-size: 2rem; font-weight: 700; }
+.stat .lbl { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.panel { background: var(--surface); border: 1px solid var(--border); padding: 20px; margin-bottom: 20px; min-width: 0; }
+.panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: .72rem; letter-spacing: .08em; }
+td img { width: 44px; height: 55px; object-fit: cover; }
+td .input { padding: 6px 8px; min-width: 60px; }
+.status { padding: 3px 8px; font-size: .72rem; font-weight: 600; text-transform: uppercase; border: 1px solid currentColor; }
+.status-Pending { color: #ffc861; } .status-Confirmed { color: #6fb6ff; } .status-Processing { color: var(--accent); }
+.status-Shipped { color: #7fd1c7; } .status-Delivered { color: var(--success); } .status-Cancelled { color: var(--danger); }
+.low { color: var(--danger); font-weight: 600; }
+.chart-box { position: relative; height: 260px; }
+.admin-menu-btn { display: none; }
+
+/* =========================================================
+   14. RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1024px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  .collections { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .cart-layout { grid-template-columns: 1fr; }
+  .summary { position: static; }
+}
+@media (max-width: 860px) {
+  .nav-links { display: none; }
+  .menu-toggle { display: inline-flex; }
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-media { aspect-ratio: 4/3; }
+  .shop-layout { grid-template-columns: 1fr; }
+  .filters { display: none; }
+  .filters.open { display: block; }
+  .filter-toggle { display: inline-flex; }
+  .pdp, .story, .newsletter, .two-col, .panel-grid { grid-template-columns: 1fr; }
+  .admin { grid-template-columns: 1fr; }
+  .admin-side { position: fixed; z-index: 80; left: 0; top: 0; width: 240px; transform: translateX(-100%); }
+  .admin-side.open { transform: none; }
+  .admin-menu-btn { display: inline-flex; }
+}
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 20px 10px; }
+  .card-actions { opacity: 1; transform: none; position: static; margin-top: 8px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .newsletter form, .search-panel form { flex-direction: column; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .cart-item { grid-template-columns: 72px 1fr; }
+  .cart-item img { width: 72px; }
+  .cart-item .cart-right { grid-column: 2; }
+  .icon-btn { padding: 8px; }
+  .logo .w1 { font-size: 1.2rem; }
+}
+
+/* Accessibility: turn off animations for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+
+<body>
+<a href="#main" class="sr-only">Skip to content</a>
+
+<!-- ===================== STOREFRONT SHELL ===================== -->
+<div id="store">
+  <div class="announce" id="announceText">Imported fashion · VIP Road, Zirakpur · Order on WhatsApp</div>
+
+  <header class="header">
+    <div class="container nav">
+      <a href="#/" class="logo" aria-label="Wakhra Swag home">
+        <span class="w1">WAKHRA<span>.</span></span>
+        <span class="w2">SWAG</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#/" data-nav="home">Home</a></li>
+        <li><a href="#/shop" data-nav="shop">Shop</a></li>
+        <li><a href="#/about" data-nav="about">About</a></li>
+        <li><a href="#/contact" data-nav="contact">Contact</a></li>
+      </ul>
+      <div class="nav-icons">
+        <button class="icon-btn" id="searchToggle" aria-label="Search products" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        </button>
+        <a class="icon-btn" href="#/wishlist" aria-label="Wishlist">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+          <span class="badge" id="wishCount">0</span>
+        </a>
+        <a class="icon-btn" href="#/cart" aria-label="Shopping bag">
+          <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="badge" id="cartCount">0</span>
+        </a>
+        <button class="icon-btn menu-toggle" id="menuOpen" aria-label="Open menu">
+          <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search-panel" id="searchPanel">
+      <form class="container" id="searchForm" role="search">
+        <label for="searchInput" class="sr-only">Search products</label>
+        <input class="input" id="searchInput" type="search" placeholder="Search tees, jeans, hoodies…">
+        <button class="btn" type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile menu">
+    <button class="icon-btn close" id="menuClose" aria-label="Close menu">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <a href="#/">Home</a>
+    <a href="#/shop">Shop</a>
+    <a href="#/wishlist">Wishlist</a>
+    <a href="#/cart">Bag</a>
+    <a href="#/about">About</a>
+    <a href="#/contact">Contact</a>
+    <a href="#/policies">Policies</a>
+    <a href="#/admin">Admin (demo)</a>
+  </nav>
+
+  <!-- Every page is rendered into this <main> by the router in JavaScript -->
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#/" class="logo"><span class="w1">WAKHRA<span>.</span></span><span class="w2">SWAG</span></a>
+          <p class="muted" id="footerTagline"></p>
+          <p class="muted" style="font-size:.8rem">Proposed visual identity created for an academic project. Not the business's official existing branding.</p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="#/shop?cat=Men">Men</a></li>
+            <li><a href="#/shop?cat=Women">Women</a></li>
+            <li><a href="#/shop?cat=Accessories">Accessories</a></li>
+            <li><a href="#/shop">All products</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Help</h4>
+          <ul>
+            <li><a href="#/contact">Contact</a></li>
+            <li><a href="#/policies">Policies</a></li>
+            <li><a href="#/cart">Bag</a></li>
+            <li><a href="#/admin">Admin (demo)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Visit</h4>
+          <ul>
+            <li id="footerAddress" class="muted"></li>
+            <li id="footerHours" class="muted"></li>
+            <li><a id="footerInsta" href="#" target="_blank" rel="noopener">Instagram ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-word" aria-hidden="true">WAKHRA</div>
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> Wakhra Swag. Website prototype by Siddhak Arora (Roll No. 26121230).</span>
+        <span>Products shown are demonstration items, not real inventory.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================== ADMIN SHELL ===================== -->
+<div id="adminApp" hidden>
+  <div class="admin">
+    <aside class="admin-side" id="adminSide">
+      <a href="#/" class="logo"><span class="w1">WAKHRA<span>.</span></span><span class="w2">ADMIN</span></a>
+      <p class="demo-tag" style="margin-top:14px">Demo — no login</p>
+      <nav id="adminNav">
+        <button data-tab="overview" class="active">Overview</button>
+        <button data-tab="products">Products</button>
+        <button data-tab="inventory">Inventory</button>
+        <button data-tab="orders">Orders</button>
+        <button data-tab="analytics">Analytics</button>
+        <button data-tab="settings">Settings</button>
+      </nav>
+      <a href="#/" class="btn btn-outline btn-sm" style="margin-top:28px;width:100%">← Back to store</a>
+    </aside>
+    <section class="admin-main">
+      <div class="admin-top">
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="icon-btn admin-menu-btn" id="adminMenuBtn" aria-label="Open admin menu">
+            <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          </button>
+          <h1 id="adminTitle" style="margin:0;font-size:2rem">Overview</h1>
+        </div>
+        <span class="muted" style="font-size:.8rem">Data is stored only in this browser (LocalStorage).</span>
+      </div>
+      <div id="adminContent"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Shared modal (quick view, product editor) and toast container -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Dialog">
+  <div class="modal-box">
+    <button class="icon-btn modal-close" id="modalClose" aria-label="Close dialog">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+/* =================================================================
+   SECTION A — BUSINESS CONFIGURATION
+   ⚠️ All real business details live HERE. Edit this one object to
+   update the website (they can also be changed from Admin → Settings).
+   ================================================================= */
+const DEFAULT_SETTINGS = {
+  storeName: "Wakhra Swag",
+  tagline: "WEAR YOUR IDENTITY.",            // proposed tagline, not an approved slogan
+  whatsappNumber: "918506034677",           // business-approved number, country code + number, digits only
+  phoneDisplay: "+91 85060 34677",
+  email: "",                                // not supplied yet — leave blank until confirmed
+  address: "VIP Road, Zirakpur, Punjab, India (exact address to be confirmed)",
+  hours: "Open daily 11:00 AM – 11:00 PM",
+  instagram: "https://www.instagram.com/wakhra_swag_zrk",
+  shippingCharge: 99,                       // DEMO value — policy not yet confirmed by owner
+  freeShippingAbove: 1999,                  // DEMO value
+  lowStockThreshold: 5,
+  codEnabled: true                          // show "Cash on Delivery" in demo checkout
+};
+
+/* =================================================================
+   SECTION B — DEMO PRODUCT CATALOGUE
+   These are FICTIONAL demonstration products (isDemo: true).
+   Replace with the real catalogue when the owner supplies it.
+   stock is tracked per size: { S: 4, M: 6 } means 4 small, 6 medium.
+   ================================================================= */
+const DEFAULT_PRODUCTS = [
+  { id: "WS001", name: "Oversized Graphic Tee", category: "T-shirts", gender: "Men", price: 799, salePrice: 599, sizes: ["S","M","L","XL"], stock: { S: 4, M: 8, L: 6, XL: 2 }, image: "assets/images/product-1.svg", description: "Heavyweight oversized tee with a dropped shoulder and bold back print. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-11-28", available: true, isDemo: true },
+  { id: "WS002", name: "Boxy Resort Shirt", category: "Shirts", gender: "Men", price: 1299, salePrice: null, sizes: ["M","L","XL"], stock: { M: 5, L: 4, XL: 3 }, image: "assets/images/product-2.svg", description: "Relaxed camp-collar shirt in a breathable fabric. Demo product description.", isNew: false, bestseller: true, dateAdded: "2026-10-10", available: true, isDemo: true },
+  { id: "WS003", name: "Heavy Fleece Hoodie", category: "Hoodies", gender: "Unisex", price: 1899, salePrice: 1599, sizes: ["S","M","L","XL"], stock: { S: 2, M: 6, L: 5, XL: 0 }, image: "assets/images/product-3.svg", description: "Brushed fleece hoodie with kangaroo pocket. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-12-01", available: true, isDemo: true },
+  { id: "WS004", name: "Straight Fit Denim", category: "Bottomwear", gender: "Men", price: 1499, salePrice: null, sizes: ["30","32","34","36"], stock: { "30": 3, "32": 7, "34": 5, "36": 2 }, image: "assets/images/product-4.svg", description: "Mid-blue straight-leg jeans with a clean finish. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-09-15", available: true, isDemo: true },
+  { id: "WS005", name: "Utility Cargo Pants", category: "Bottomwear", gender: "Unisex", price: 1599, salePrice: null, sizes: ["S","M","L"], stock: { S: 3, M: 4, L: 4 }, image: "assets/images/product-5.svg", description: "Six-pocket cargos with adjustable hem. Demo product description.", isNew: true, bestseller: false, dateAdded: "2026-11-20", available: true, isDemo: true },
+  { id: "WS006", name: "Satin Slip Dress", category: "Dresses", gender: "Women", price: 1799, salePrice: 1399, sizes: ["XS","S","M","L"], stock: { XS: 2, S: 4, M: 3, L: 1 }, image: "assets/images/product-6.svg", description: "Bias-cut satin midi dress. Demo product description.", isNew: true, bestseller: true, dateAdded: "2026-11-30", available: true, isDemo: true },
+  { id: "WS007", name: "Ribbed Crop Top", category: "T-shirts", gender: "Women", price: 699, salePrice: null, sizes: ["XS","S","M"], stock: { XS: 5, S: 6, M: 4 }, image: "assets/images/product-7.svg", description: "Stretch rib-knit crop top. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-10-25", available: true, isDemo: true },
+  { id: "WS008", name: "Washed Logo Cap", category: "Accessories", gender: "Unisex", price: 599, salePrice: null, sizes: ["Free"], stock: { Free: 12 }, image: "assets/images/product-8.svg", description: "Six-panel washed cotton cap. Demo product description.", isNew: false, bestseller: true, dateAdded: "2026-08-12", available: true, isDemo: true },
+  { id: "WS009", name: "Mini Leather-look Bag", category: "Accessories", gender: "Women", price: 1199, salePrice: null, sizes: ["Free"], stock: { Free: 0 }, image: "assets/images/product-9.svg", description: "Compact shoulder bag with gold-tone hardware. Demo product description.", isNew: false, bestseller: false, dateAdded: "2026-09-01", available: true, isDemo: true },
+  { id: "WS010", name: "Bomber Jacket", category: "Jackets", gender: "Men", price: 2499, salePrice: 1999, sizes: ["M","L","XL"], stock: { M: 2, L: 3, XL: 2 }, image: "assets/images/product-10.svg", description: "Padded bomber with ribbed cuffs. Demo product description.", isNew: true, bestseller: false, dateAdded: "2026-12-04", available: true, isDemo: true }
+];
+
+/* =================================================================
+   SECTION C — LOCALSTORAGE HELPERS
+   LocalStorage only stores text, so we convert objects to JSON.
+   If stored data is missing or corrupted, we fall back to defaults.
+   ================================================================= */
+const KEYS = { products: "ws_products", cart: "ws_cart", wishlist: "ws_wishlist", orders: "ws_orders", settings: "ws_settings" };
+
+function load(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return structuredClone(fallback);
+    return JSON.parse(raw);
+  } catch (err) {
+    console.warn("Invalid data in", key, "— resetting it.");
+    return structuredClone(fallback);
+  }
+}
+function save(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+// The app's live state, loaded once when the page opens
+let products = load(KEYS.products, DEFAULT_PRODUCTS);
+let cart     = load(KEYS.cart, []);       // [{ id, size, qty }]
+let wishlist = load(KEYS.wishlist, []);   // ["WS001", ...]
+let orders   = load(KEYS.orders, []);
+let settings = { ...DEFAULT_SETTINGS, ...load(KEYS.settings, {}) };
+
+// Guard against invalid shapes (e.g. someone edited LocalStorage by hand)
+if (!Array.isArray(products)) products = structuredClone(DEFAULT_PRODUCTS);
+if (!Array.isArray(cart)) cart = [];
+if (!Array.isArray(wishlist)) wishlist = [];
+if (!Array.isArray(orders)) orders = [];
+
+/* =================================================================
+   SECTION D — SMALL UTILITIES
+   ================================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+// Escape text before putting it into HTML templates (prevents HTML injection)
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+const money = n => "₹" + Number(n).toLocaleString("en-IN");
+const findProduct = id => products.find(p => p.id === id);
+const priceOf = p => (p.salePrice ? p.salePrice : p.price);
+const totalStock = p => Object.values(p.stock || {}).reduce((a, b) => a + Number(b), 0);
+const inStock = p => p.available && totalStock(p) > 0;
+
+// Toast notifications
+function toast(message, type = "ok") {
+  const t = document.createElement("div");
+  t.className = "toast" + (type === "error" ? " error" : "");
+  t.textContent = message;
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// Modal helpers
+function openModal(html) {
+  $("#modalBody").innerHTML = html;
+  $("#modal").classList.add("open");
+  $("#modalClose").focus();
+}
+function closeModal() { $("#modal").classList.remove("open"); }
+
+// If an image fails to load, show the fallback instead of a broken icon
+document.addEventListener("error", e => {
+  if (e.target.tagName === "IMG" && !e.target.src.includes("fallback.svg")) {
+    e.target.src = "assets/images/fallback.svg";
+  }
+}, true);
+
+// Heart and bag icons reused in templates
+const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
+
+/* =================================================================
+   SECTION E — CART & WISHLIST LOGIC
+   ================================================================= */
+function updateBadges() {
+  const cartQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  setBadge("#cartCount", cartQty);
+  setBadge("#wishCount", wishlist.length);
+}
+function setBadge(sel, value) {
+  const el = $(sel);
+  if (el.textContent !== String(value)) {
+    el.textContent = value;
+    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); // restart animation
+  }
+}
+
+// How many of this product/size are already in the cart
+function qtyInCart(id, size) {
+  const line = cart.find(i => i.id === id && i.size === size);
+  return line ? line.qty : 0;
+}
+
+// Adds an item after checking size and stock are valid
+function addToCart(id, size, qty = 1) {
+  const p = findProduct(id);
+  if (!p || !inStock(p)) return toast("This product is out of stock", "error");
+  if (!size) return toast("Please select a size", "error");
+  const available = Number(p.stock[size] || 0);
+  qty = parseInt(qty, 10);
+  if (!qty || qty < 1) return toast("Quantity must be at least 1", "error");
+  if (qtyInCart(id, size) + qty > available) return toast(`Only ${available} left in size ${size}`, "error");
+
+  const line = cart.find(i => i.id === id && i.size === size);
+  if (line) line.qty += qty; else cart.push({ id, size, qty });
+  save(KEYS.cart, cart);
+  updateBadges();
+  toast(`Added ${p.name} (${size}) to bag`);
+}
+
+function changeCartQty(index, newQty) {
+  const line = cart[index];
+  const p = findProduct(line.id);
+  const max = p ? Number(p.stock[line.size] || 0) : 0;
+  if (newQty < 1) return removeFromCart(index);
+  if (newQty > max) return toast(`Only ${max} available`, "error");
+  line.qty = newQty;
+  save(KEYS.cart, cart); updateBadges(); renderCart();
+}
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  save(KEYS.cart, cart); updateBadges(); renderCart();
+}
+
+// Calculates subtotal, shipping and total for the current cart
+function cartTotals() {
+  const subtotal = cart.reduce((sum, item) => {
+    const p = findProduct(item.id);
+    return p ? sum + priceOf(p) * item.qty : sum;
+  }, 0);
+  const shipping = subtotal === 0 || subtotal >= settings.freeShippingAbove ? 0 : Number(settings.shippingCharge);
+  return { subtotal, shipping, total: subtotal + shipping };
+}
+
+function toggleWishlist(id, btn) {
+  if (wishlist.includes(id)) {
+    wishlist = wishlist.filter(x => x !== id);
+    toast("Removed from wishlist");
+  } else {
+    wishlist.push(id);
+    toast("Saved to wishlist");
+  }
+  save(KEYS.wishlist, wishlist);
+  updateBadges();
+  if (btn) { btn.classList.toggle("on", wishlist.includes(id)); btn.classList.add("pop"); }
+}
+
+/* =================================================================
+   SECTION F — WHATSAPP ORDERING
+   Builds a text message and opens wa.me/<number>?text=<message>
+   ================================================================= */
+function openWhatsApp(message) {
+  const number = String(settings.whatsappNumber || "").replace(/\D/g, "");
+  if (number.length < 10) {
+    toast("WhatsApp ordering needs a business number (Admin → Settings)", "error");
+    return;
+  }
+  const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank", "noopener");
+}
+
+function whatsappProductMessage(p, size, qty) {
+  return [
+    `Hi ${settings.storeName}! I'd like to order:`,
+    ``,
+    `• ${p.name} (${p.id})`,
+    `  Size: ${size}`,
+    `  Qty: ${qty}`,
+    `  Price: ${money(priceOf(p))} each`,
+    `  Total: ${money(priceOf(p) * qty)}`,
+    ``,
+    `(Sent from the website prototype — demo product)`
+  ].join("\n");
+}
+
+function whatsappCartMessage() {
+  const lines = cart.map((item, i) => {
+    const p = findProduct(item.id);
+    return `${i + 1}. ${p.name} (${p.id}) — Size ${item.size} × ${item.qty} = ${money(priceOf(p) * item.qty)}`;
+  });
+  const t = cartTotals();
+  return [`Hi ${settings.storeName}! I'd like to order:`, "", ...lines, "", `Subtotal: ${money(t.subtotal)}`, `Shipping (estimate): ${money(t.shipping)}`, `Total: ${money(t.total)}`, "", "(Sent from the website prototype — demo products)"].join("\n");
+}
+
+/* =================================================================
+   SECTION G — PRODUCT CARD TEMPLATE
+   ================================================================= */
+function productCard(p) {
+  const out = !inStock(p);
+  const onWish = wishlist.includes(p.id);
+  return `
+  <article class="card">
+    <div class="card-media" data-view="${esc(p.id)}">
+      <img src="${esc(p.image)}" alt="${esc(p.name)} (demo image)" loading="lazy">
+      <div class="card-tags">
+        ${p.isDemo ? '<span class="pill">Demo</span>' : ""}
+        ${p.salePrice ? '<span class="pill sale">Sale</span>' : ""}
+        ${p.isNew ? '<span class="pill">New</span>' : ""}
+        ${out ? '<span class="pill out">Sold out</span>' : ""}
+      </div>
+      <button class="wish-btn ${onWish ? "on" : ""}" data-wish="${esc(p.id)}" aria-label="Toggle wishlist for ${esc(p.name)}">${HEART}</button>
+      <div class="card-actions">
+        <button class="btn btn-sm" data-quick="${esc(p.id)}">Quick view</button>
+        <a class="btn btn-sm btn-outline" href="#/product/${esc(p.id)}">Details</a>
+      </div>
+    </div>
+    <div class="card-body">
+      <span class="card-cat">${esc(p.gender)} · ${esc(p.category)}</span>
+      <h3><a href="#/product/${esc(p.id)}">${esc(p.name)}</a></h3>
+      <div class="price">${money(priceOf(p))}${p.salePrice ? `<del>${money(p.price)}</del>` : ""}</div>
+    </div>
+  </article>`;
+}
+
+// One click handler for every product grid (event delegation)
+document.addEventListener("click", e => {
+  const wish = e.target.closest("[data-wish]");
+  if (wish) { e.preventDefault(); toggleWishlist(wish.dataset.wish, wish); return; }
+  const quick = e.target.closest("[data-quick]");
+  if (quick) { e.preventDefault(); quickView(quick.dataset.quick); return; }
+  const view = e.target.closest("[data-view]");
+  if (view && !e.target.closest("a,button")) location.hash = "#/product/" + view.dataset.view;
+});
+
+/* =================================================================
+   SECTION H — ROUTER
+   The URL hash (#/shop, #/product/WS001 …) decides which page shows.
+   ================================================================= */
+const routes = {
+  "": renderHome, "shop": renderShop, "product": renderProduct, "wishlist": renderWishlist,
+  "cart": renderCart, "checkout": renderCheckout, "about": renderAbout,
+  "contact": renderContact, "policies": renderPolicies, "admin": renderAdmin
+};
+
+function router() {
+  const hash = location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = hash.split("?");
+  const [page, param] = pathPart.split("/");
+  const query = new URLSearchParams(queryPart || "");
+  const render = routes[page] || renderNotFound;
+
+  // Admin uses its own layout; the store layout is hidden
+  const isAdmin = page === "admin";
+  $("#store").hidden = isAdmin;
+  $("#adminApp").hidden = !isAdmin;
+
+  closeModal();
+  $("#mobileMenu").classList.remove("open");
+  render(param, query);
+  if (!isAdmin) { window.scrollTo(0, 0); setActiveNav(page || "home"); setupReveal(); }
+}
+function setActiveNav(page) {
+  $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === page));
+}
+window.addEventListener("hashchange", router);
+
+// Scroll reveal using IntersectionObserver
+function setupReveal() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  $$(".reveal").forEach(el => io.observe(el));
+}
+
+/* =================================================================
+   SECTION I — PAGES
+   ================================================================= */
+
+// ---------- HOME ----------
+function renderHome() {
+  const newArrivals = products.filter(p => p.isNew).slice(0, 4);
+  const best = products.filter(p => p.bestseller).slice(0, 4);
+  const words = ["Imported", "Streetwear", "Zirakpur", "Wear your identity", "Men", "Women", "Accessories", "Gen Z"];
+  const marquee = [...words, ...words].map(w => `<span>${esc(w)}</span>`).join("✦");
+
+  $("#main").innerHTML = `
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Imported fashion · VIP Road, Zirakpur</p>
+      <h1><span class="line"><span>Wear</span></span><span class="line"><span>Your</span></span><span class="line"><span>Identity.</span></span></h1>
+      <p>Wakhra Swag brings imported fashion and clothing from around the world to Zirakpur. Styles that don't look like everyone else's.</p>
+      <div class="hero-ctas">
+        <a href="#/shop" class="btn btn-accent">Shop now</a>
+        <a href="${esc(settings.instagram)}" target="_blank" rel="noopener" class="btn btn-outline">Follow on Instagram ↗</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <img src="assets/images/hero.svg" alt="Editorial artwork of an oversized tee in Wakhra Swag colours">
+      <div class="hero-meta"><span>Proposed identity</span><span>Demo artwork</span></div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">${marquee}</div></div>
+
+  <section class="section container">
+    <div class="notice"><strong>Prototype notice:</strong> the products, prices and stock shown on this site are <strong>demonstration data</strong> until Wakhra Swag supplies its real catalogue.</div>
+    <div class="section-head reveal"><h2>New arrivals</h2><a href="#/shop?sort=newest" class="link-btn">View all →</a></div>
+    <div class="grid">${newArrivals.map(productCard).join("")}</div>
+  </section>
+
+  <section class="section container" style="padding-top:0">
+    <div class="section-head reveal"><h2>Shop by collection</h2></div>
+    <div class="collections reveal">
+      ${[["Men","collection-men"],["Women","collection-women"],["Accessories","collection-accessories"],["Hoodies","collection-streetwear"]].map(([name, img]) => `
+        <a class="collection-card" href="#/shop?cat=${encodeURIComponent(name)}">
+          <img src="assets/images/${img}.svg" alt="${name} collection (demo artwork)" loading="lazy">
+          <div class="label"><span class="eyebrow">Collection</span><h3>${name}</h3></div>
+        </a>`).join("")}
+    </div>
+  </section>
+
+  <section class="section container" style="padding-top:0">
+    <div class="section-head reveal"><h2>Best sellers</h2><span class="demo-tag">Demo ranking</span></div>
+    <div class="grid">${best.map(productCard).join("")}</div>
+  </section>
+
+  <section class="section container story reveal">
+    <div class="big">Fashion from everywhere.<br><span style="color:var(--accent)">Style that's yours.</span></div>
+    <div>
+      <p class="eyebrow">The brand</p>
+      <p>Wakhra Swag is a fashion and clothing store on VIP Road, Zirakpur, offering imported products sourced from different parts of the world. The focus is on unique styles for young, Instagram-savvy shoppers who want to stand out.</p>
+      <p class="muted">"Wakhra" means <em>different</em>, and that's the idea.</p>
+      <a href="#/about" class="btn btn-outline">Our story</a>
+    </div>
+  </section>
+
+  <section class="promo reveal">
+    <p class="eyebrow" style="color:var(--bg)">Visit the store</p>
+    <h2>Open daily<br>11 AM – 11 PM</h2>
+    <p>VIP Road, Zirakpur</p>
+    <a class="btn" href="#/contact">Get directions & contact</a>
+  </section>
+
+  <section class="section container newsletter reveal">
+    <div>
+      <h2 style="font-size:clamp(2rem,4vw,3rem)">Get the drop first.</h2>
+      <p class="muted">Newsletter sign-up is a <strong>demo</strong> — no email is stored or sent.</p>
+    </div>
+    <form id="newsForm" novalidate>
+      <label for="newsEmail" class="sr-only">Email</label>
+      <input class="input" id="newsEmail" type="email" placeholder="you@example.com">
+      <button class="btn btn-accent" type="submit">Join</button>
+    </form>
+  </section>`;
+
+  $("#newsForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const val = $("#newsEmail").value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(val)) return toast("Enter a valid email", "error");
+    $("#newsEmail").value = "";
+    toast("Demo only: thanks! (nothing was sent)");
+  });
+}
+
+// ---------- SHOP ----------
+// Filter state lives in this object while the shop page is open
+let shopState = { search: "", category: "All", size: "All", maxPrice: 3000, sort: "featured", inStockOnly: false };
+
+function renderShop(_, query) {
+  if (query.get("cat")) shopState.category = query.get("cat");
+  if (query.get("q") !== null) shopState.search = query.get("q");
+  if (query.get("sort")) shopState.sort = query.get("sort");
+
+  const categories = ["All", "Men", "Women", ...new Set(products.map(p => p.category))];
+  const sizes = ["All", ...new Set(products.flatMap(p => p.sizes))];
+  const maxP = Math.max(...products.map(p => p.price), 1000);
+  if (shopState.maxPrice > maxP || !query.has("keepPrice")) shopState.maxPrice = maxP;
+
+  $("#main").innerHTML = `
+  <section class="page-hero container"><p class="eyebrow">Collection</p><h1>Shop</h1></section>
+  <div class="container shop-layout">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="field"><label for="shopSearch">Search</label><input class="input" id="shopSearch" type="search" value="${esc(shopState.search)}" placeholder="Search products"></div>
+      <h4>Category</h4>
+      <div class="chip-row" id="catChips">${categories.map(c => `<button class="chip ${c === shopState.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <h4>Size</h4>
+      <div class="chip-row" id="sizeChips">${sizes.map(s => `<button class="chip ${s === shopState.size ? "active" : ""}" data-size="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+      <h4>Max price: <span id="priceLabel">${money(shopState.maxPrice)}</span></h4>
+      <input type="range" id="priceRange" min="300" max="${maxP}" step="100" value="${shopState.maxPrice}" style="width:100%" aria-label="Maximum price">
+      <h4>Availability</h4>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="stockOnly" ${shopState.inStockOnly ? "checked" : ""}> In stock only</label>
+      <button class="link-btn" id="clearFilters" style="margin-top:18px">Clear all filters</button>
+    </aside>
+    <section>
+      <div class="shop-toolbar">
+        <button class="btn btn-outline btn-sm filter-toggle" id="filterToggle">Filters</button>
+        <span class="muted" id="resultCount"></span>
+        <label class="sr-only" for="sortSelect">Sort</label>
+        <select class="input" id="sortSelect">
+          <option value="featured">Featured</option>
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+        </select>
+      </div>
+      <div class="grid" id="shopGrid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"></div>
+    </section>
+  </div>`;
+
+  $("#sortSelect").value = shopState.sort;
+  $("#shopSearch").addEventListener("input", e => { shopState.search = e.target.value; applyFilters(); });
+  $("#catChips").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; shopState.category = b.dataset.cat; markChip("#catChips", b); applyFilters(); });
+  $("#sizeChips").addEventListener("click", e => { const b = e.target.closest("[data-size]"); if (!b) return; shopState.size = b.dataset.size; markChip("#sizeChips", b); applyFilters(); });
+  $("#priceRange").addEventListener("input", e => { shopState.maxPrice = Number(e.target.value); $("#priceLabel").textContent = money(shopState.maxPrice); applyFilters(); });
+  $("#stockOnly").addEventListener("change", e => { shopState.inStockOnly = e.target.checked; applyFilters(); });
+  $("#sortSelect").addEventListener("change", e => { shopState.sort = e.target.value; applyFilters(); });
+  $("#filterToggle").addEventListener("click", () => $("#filters").classList.toggle("open"));
+  $("#clearFilters").addEventListener("click", () => {
+    shopState = { search: "", category: "All", size: "All", maxPrice: maxP, sort: "featured", inStockOnly: false };
+    location.hash = "#/shop"; renderShop(null, new URLSearchParams());
+  });
+  applyFilters();
+}
+function markChip(rowSel, btn) { $$(".chip", $(rowSel)).forEach(c => c.classList.toggle("active", c === btn)); }
+
+// The core filtering + sorting logic
+function applyFilters() {
+  const s = shopState;
+  const term = s.search.trim().toLowerCase();
+
+  let list = products.filter(p => {
+    const matchesSearch = !term || (p.name + " " + p.category + " " + p.description).toLowerCase().includes(term);
+    const matchesCat = s.category === "All" || p.category === s.category ||
+      p.gender === s.category || (p.gender === "Unisex" && (s.category === "Men" || s.category === "Women"));
+    const matchesSize = s.size === "All" || (p.sizes.includes(s.size) && Number(p.stock[s.size]) > 0);
+    const matchesPrice = priceOf(p) <= s.maxPrice;
+    const matchesStock = !s.inStockOnly || inStock(p);
+    return matchesSearch && matchesCat && matchesSize && matchesPrice && matchesStock;
+  });
+
+  if (s.sort === "price-asc") list.sort((a, b) => priceOf(a) - priceOf(b));
+  if (s.sort === "price-desc") list.sort((a, b) => priceOf(b) - priceOf(a));
+  if (s.sort === "newest") list.sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+
+  $("#resultCount").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
+  $("#shopGrid").innerHTML = list.length
+    ? list.map(productCard).join("")
+    : `<div class="empty" style="grid-column:1/-1"><h3>No products match</h3><p class="muted">Try removing a filter.</p></div>`;
+}
+
+// ---------- PRODUCT DETAILS (also used by quick view) ----------
+function productDetailHTML(p, compact = false) {
+  const sizeButtons = p.sizes.map(s => {
+    const n = Number(p.stock[s] || 0);
+    return `<button class="size-btn" data-size="${esc(s)}" ${n <= 0 || !p.available ? "disabled" : ""} aria-label="Size ${esc(s)}${n <= 0 ? " sold out" : ""}">${esc(s)}</button>`;
+  }).join("");
+  const stockText = !inStock(p) ? '<span class="low">Out of stock</span>' :
+    totalStock(p) <= settings.lowStockThreshold ? `<span class="low">Only ${totalStock(p)} left</span>` : `${totalStock(p)} in stock`;
+  return `
+  <div class="pdp" data-pdp="${esc(p.id)}" style="${compact ? "padding-top:0" : ""}">
+    <div class="pdp-media"><img src="${esc(p.image)}" alt="${esc(p.name)} (demo image)"></div>
+    <div>
+      ${p.isDemo ? '<span class="demo-tag">Demo product — not real inventory</span>' : ""}
+      <p class="card-cat" style="margin-top:12px">${esc(p.gender)} · ${esc(p.category)}</p>
+      <h1>${esc(p.name)}</h1>
+      <div class="price">${money(priceOf(p))}${p.salePrice ? `<del>${money(p.price)}</del>` : ""}</div>
+      <p class="muted">${esc(p.description)}</p>
+      <p style="margin-bottom:0"><strong>Size</strong> <span class="muted" data-size-label>— select one</span></p>
+      <div class="size-row">${sizeButtons}</div>
+      <p class="muted" style="font-size:.85rem" data-stock-line>${stockText}</p>
+      <div class="qty" aria-label="Quantity">
+        <button type="button" data-q="-1" aria-label="Decrease quantity">−</button>
+        <input type="number" value="1" min="1" data-qty aria-label="Quantity">
+        <button type="button" data-q="1" aria-label="Increase quantity">+</button>
+      </div>
+      <div class="pdp-actions">
+        <button class="btn" data-add ${inStock(p) ? "" : "disabled"}>Add to bag</button>
+        <button class="btn btn-outline wish-inline" data-wish="${esc(p.id)}" aria-label="Toggle wishlist">${wishlist.includes(p.id) ? "♥ Saved" : "♡ Save"}</button>
+        <button class="btn btn-whatsapp" data-wa ${inStock(p) ? "" : "disabled"}>Order on WhatsApp</button>
+      </div>
+      <ul class="meta-list">
+        <li><span class="muted">Product ID</span><span>${esc(p.id)}</span></li>
+        <li><span class="muted">Category</span><span>${esc(p.category)}</span></li>
+        <li><span class="muted">Sizes</span><span>${esc(p.sizes.join(", "))}</span></li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+// Wires up size buttons, quantity, add-to-bag and WhatsApp inside a product view
+function bindProductDetail(root, p) {
+  let selectedSize = null;
+  const qtyInput = $("[data-qty]", root);
+  $$(".size-btn", root).forEach(btn => btn.addEventListener("click", () => {
+    selectedSize = btn.dataset.size;
+    $$(".size-btn", root).forEach(b => b.classList.toggle("active", b === btn));
+    $("[data-size-label]", root).textContent = `— ${selectedSize} (${p.stock[selectedSize]} available)`;
+    qtyInput.max = p.stock[selectedSize];
+  }));
+  $$("[data-q]", root).forEach(b => b.addEventListener("click", () => {
+    const next = Math.max(1, (parseInt(qtyInput.value, 10) || 1) + Number(b.dataset.q));
+    qtyInput.value = selectedSize ? Math.min(next, p.stock[selectedSize]) : next;
+  }));
+  $("[data-add]", root).addEventListener("click", () => addToCart(p.id, selectedSize, qtyInput.value));
+  $("[data-wa]", root).addEventListener("click", () => {
+    const qty = parseInt(qtyInput.value, 10);
+    if (!selectedSize) return toast("Please select a size", "error");
+    if (!qty || qty < 1 || qty > p.stock[selectedSize]) return toast("Invalid quantity", "error");
+    openWhatsApp(whatsappProductMessage(p, selectedSize, qty));
+  });
+  const wb = $(".wish-inline", root);
+  wb.addEventListener("click", () => setTimeout(() => { wb.textContent = wishlist.includes(p.id) ? "♥ Saved" : "♡ Save"; }));
+}
+
+function renderProduct(id) {
+  const p = findProduct(id);
+  if (!p) return renderNotFound();
+  const related = products.filter(x => x.id !== p.id && (x.category === p.category || x.gender === p.gender)).slice(0, 4);
+  $("#main").innerHTML = `
+    <div class="container">
+      <p style="margin-top:24px"><a href="#/shop" class="link-btn">← Back to shop</a></p>
+      ${productDetailHTML(p)}
+      <section class="section" style="padding-bottom:0">
+        <div class="section-head"><h2 style="font-size:2rem">You may also like</h2></div>
+        <div class="grid">${related.map(productCard).join("")}</div>
+      </section>
+    </div>`;
+  bindProductDetail($("#main"), p);
+}
+
+function quickView(id) {
+  const p = findProduct(id);
+  if (!p) return;
+  openModal(productDetailHTML(p, true) + `<p style="text-align:right"><a href="#/product/${esc(p.id)}" class="link-btn">Full details →</a></p>`);
+  bindProductDetail($("#modalBody"), p);
+}
+
+// ---------- WISHLIST ----------
+function renderWishlist() {
+  const items = wishlist.map(findProduct).filter(Boolean);
+  $("#main").innerHTML = `
+  <section class="page-hero container"><p class="eyebrow">Saved</p><h1>Wishlist</h1></section>
+  <div class="container" style="padding-top:32px">
+    ${items.length ? `<div class="grid" id="wishGrid">${items.map(p => `
+      <div>
+        ${productCard(p)}
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn btn-sm" data-move="${esc(p.id)}" ${inStock(p) ? "" : "disabled"}>Move to bag</button>
+          <button class="btn btn-sm btn-outline" data-remove-wish="${esc(p.id)}">Remove</button>
+        </div>
+      </div>`).join("")}</div>`
+    : `<div class="empty"><h3>Your wishlist is empty</h3><p class="muted">Tap the heart on any product to save it.</p><a class="btn" href="#/shop">Browse products</a></div>`}
+  </div>`;
+
+  $$("[data-remove-wish]").forEach(b => b.addEventListener("click", () => { toggleWishlist(b.dataset.removeWish); renderWishlist(); }));
+  $$("[data-move]").forEach(b => b.addEventListener("click", () => {
+    const p = findProduct(b.dataset.move);
+    const size = p.sizes.find(s => p.stock[s] > 0); // first available size
+    // Moving needs a size, so open quick view for a size choice when there is more than one
+    if (p.sizes.length > 1) { quickView(p.id); toast("Pick a size, then add to bag"); return; }
+    addToCart(p.id, size, 1);
+    wishlist = wishlist.filter(x => x !== p.id); save(KEYS.wishlist, wishlist); updateBadges(); renderWishlist();
+  }));
+  // a heart click on this page should also refresh the list
+  $$("#wishGrid [data-wish]").forEach(b => b.addEventListener("click", () => setTimeout(renderWishlist, 50)));
+}
+
+// ---------- CART ----------
+function renderCart() {
+  // Remove lines whose product was deleted by the admin
+  cart = cart.filter(i => findProduct(i.id));
+  const t = cartTotals();
+  $("#main").innerHTML = `
+  <section class="page-hero container"><p class="eyebrow">Your</p><h1>Bag</h1></section>
+  <div class="container">
+    ${cart.length === 0 ? `<div class="empty" style="margin-top:32px"><h3>Your bag is empty</h3><p class="muted">Looks like you haven't added anything yet.</p><a class="btn" href="#/shop">Start shopping</a></div>` : `
+    <div class="cart-layout">
+      <div>
+        ${cart.map((item, i) => {
+          const p = findProduct(item.id);
+          return `<div class="cart-item">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}">
+            <div>
+              <h3><a href="#/product/${esc(p.id)}">${esc(p.name)}</a></h3>
+              <p class="muted" style="margin:4px 0">Size ${esc(item.size)} · ${money(priceOf(p))} each ${p.isDemo ? '· <span class="demo-tag">Demo</span>' : ""}</p>
+              <div class="qty">
+                <button data-cq="${i}" data-d="-1" aria-label="Decrease">−</button>
+                <input type="number" value="${item.qty}" min="1" data-cinput="${i}" aria-label="Quantity">
+                <button data-cq="${i}" data-d="1" aria-label="Increase">+</button>
+              </div>
+            </div>
+            <div class="cart-right" style="text-align:right">
+              <div class="price">${money(priceOf(p) * item.qty)}</div>
+              <button class="link-btn" data-remove="${i}">Remove</button>
+            </div>
+          </div>`;
+        }).join("")}
+        <p><a href="#/shop" class="link-btn">← Continue shopping</a></p>
+      </div>
+      <aside class="summary">
+        <h3>Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
+        <div class="summary-row"><span>Shipping estimate</span><span>${t.shipping === 0 ? "Free" : money(t.shipping)}</span></div>
+        <div class="summary-row total"><span>Total</span><span>${money(t.total)}</span></div>
+        <p class="muted" style="font-size:.75rem">Shipping charges are demo values pending the store's shipping policy.</p>
+        <a class="btn btn-accent" href="#/checkout">Proceed to checkout</a>
+        <button class="btn btn-whatsapp" id="cartWa">Order bag on WhatsApp</button>
+      </aside>
+    </div>`}
+  </div>`;
+
+  $$("[data-cq]").forEach(b => b.addEventListener("click", () => changeCartQty(+b.dataset.cq, cart[+b.dataset.cq].qty + Number(b.dataset.d))));
+  $$("[data-cinput]").forEach(inp => inp.addEventListener("change", () => changeCartQty(+inp.dataset.cinput, parseInt(inp.value, 10) || 0)));
+  $$("[data-remove]").forEach(b => b.addEventListener("click", () => { removeFromCart(+b.dataset.remove); toast("Item removed"); }));
+  const wa = $("#cartWa"); if (wa) wa.addEventListener("click", () => openWhatsApp(whatsappCartMessage()));
+}
+
+// ---------- CHECKOUT (5 steps) ----------
+let checkout = { step: 1, customer: {}, delivery: {}, payment: "upi" };
+const STEP_NAMES = ["Details", "Delivery", "Review", "Payment", "Done"];
+
+function renderCheckout() {
+  if (cart.length === 0 && checkout.step !== 5) { location.hash = "#/cart"; return; }
+  $("#main").innerHTML = `
+  <section class="page-hero container"><p class="eyebrow">Simulation</p><h1>Checkout</h1></section>
+  <div class="container" style="max-width:820px">
+    <div class="notice"><strong>Demo checkout.</strong> This is a frontend simulation for a university project. No real payment is processed and no card or UPI details are collected.</div>
+    <div class="steps">${STEP_NAMES.map((n, i) => `<div class="step-dot ${i + 1 < checkout.step ? "done" : ""} ${i + 1 === checkout.step ? "current" : ""}">${i + 1}. ${n}</div>`).join("")}</div>
+    <div class="step-panel" id="stepPanel"></div>
+  </div>`;
+  const panel = $("#stepPanel");
+  const c = checkout.customer, d = checkout.delivery;
+
+  if (checkout.step === 1) {
+    panel.innerHTML = `<form id="stepForm" novalidate class="form-grid">
+      ${field("name", "Full name", c.name, "text", "full")}
+      ${field("email", "Email", c.email, "email")}
+      ${field("phone", "Phone (10 digits)", c.phone, "tel")}
+      <div class="step-nav full"><a href="#/cart" class="btn btn-outline">Back to bag</a><button class="btn" type="submit">Continue</button></div>
+    </form>`;
+    onStepSubmit(form => {
+      const v = formValues(form);
+      const ok = validate(form, {
+        name: v.name.length >= 2 || "Enter your full name",
+        email: /^\S+@\S+\.\S+$/.test(v.email) || "Enter a valid email",
+        phone: /^[6-9]\d{9}$/.test(v.phone.replace(/\D/g, "").slice(-10)) && v.phone.replace(/\D/g, "").length >= 10 || "Enter a valid 10-digit mobile number"
+      });
+      if (ok) { checkout.customer = v; goStep(2); }
+    });
+  }
+
+  if (checkout.step === 2) {
+    panel.innerHTML = `<form id="stepForm" novalidate class="form-grid">
+      ${field("address", "Address", d.address, "text", "full")}
+      ${field("city", "City", d.city)}
+      ${field("state", "State", d.state)}
+      ${field("pincode", "Postal code (PIN)", d.pincode)}
+      <div class="step-nav full"><button type="button" class="btn btn-outline" data-back>Back</button><button class="btn" type="submit">Continue</button></div>
+    </form>`;
+    onStepSubmit(form => {
+      const v = formValues(form);
+      const ok = validate(form, {
+        address: v.address.length >= 5 || "Enter your address",
+        city: v.city.length >= 2 || "Enter your city",
+        state: v.state.length >= 2 || "Enter your state",
+        pincode: /^\d{6}$/.test(v.pincode) || "PIN code must be 6 digits"
+      });
+      if (ok) { checkout.delivery = v; goStep(3); }
+    });
+  }
+
+  if (checkout.step === 3) {
+    const t = cartTotals();
+    panel.innerHTML = `
+      <h3>Review your order</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>${cart.map(i => { const p = findProduct(i.id); return `<tr><td>${esc(p.name)}</td><td>${esc(i.size)}</td><td>${i.qty}</td><td>${money(priceOf(p) * i.qty)}</td></tr>`; }).join("")}</tbody>
+      </table></div>
+      <div class="summary" style="margin-top:16px;position:static">
+        <div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
+        <div class="summary-row"><span>Shipping</span><span>${t.shipping ? money(t.shipping) : "Free"}</span></div>
+        <div class="summary-row total"><span>Total</span><span>${money(t.total)}</span></div>
+      </div>
+      <p class="muted">Deliver to: ${esc(c.name)}, ${esc(d.address)}, ${esc(d.city)}, ${esc(d.state)} ${esc(d.pincode)}</p>
+      <div class="step-nav"><button class="btn btn-outline" data-back>Back</button><button class="btn" id="toPay">Continue to payment</button></div>`;
+    $("#toPay").addEventListener("click", () => goStep(4));
+  }
+
+  if (checkout.step === 4) {
+    const opt = (val, title, desc) => `<label class="pay-option"><input type="radio" name="pay" value="${val}" ${checkout.payment === val ? "checked" : ""}><span><strong>${title}</strong><br><span class="muted" style="font-size:.85rem">${desc}</span></span></label>`;
+    panel.innerHTML = `
+      <h3>Payment method <span class="demo-tag">Simulated</span></h3>
+      ${opt("upi", "UPI (demo)", "Simulated — no UPI app will open.")}
+      ${opt("card", "Card (demo)", "Simulated — card details are NOT requested.")}
+      ${settings.codEnabled ? opt("cod", "Cash on delivery (demo)", "Pay when the order arrives.") : ""}
+      <div class="step-nav"><button class="btn btn-outline" data-back>Back</button><button class="btn btn-accent" id="placeOrder">Place demo order</button></div>`;
+    $("#placeOrder").addEventListener("click", () => {
+      checkout.payment = $("input[name=pay]:checked").value;
+      placeOrder();
+    });
+  }
+
+  if (checkout.step === 5) {
+    const o = orders.find(x => x.id === checkout.lastOrderId);
+    panel.innerHTML = `
+      <div class="confirm-box">
+        <p class="eyebrow">Demo order placed</p>
+        <div class="order-id">${esc(o.id)}</div>
+        <p>Thanks, ${esc(o.customer.name)}! Simulated payment result: <strong>${o.payment === "cod" ? "Cash on delivery selected" : "Demo payment approved (no money was charged)"}</strong>.</p>
+        <div class="table-wrap"><table><tbody>${o.items.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.size)} × ${i.qty}</td><td>${money(i.price * i.qty)}</td></tr>`).join("")}
+        <tr><td colspan="2"><strong>Total</strong></td><td><strong>${money(o.total)}</strong></td></tr></tbody></table></div>
+        <p class="muted" style="font-size:.85rem">This order exists only in this browser's demo data. Wakhra Swag has not received it.</p>
+        <a class="btn" href="#/" id="homeBtn">Return to home</a>
+      </div>`;
+    $("#homeBtn").addEventListener("click", () => { checkout = { step: 1, customer: {}, delivery: {}, payment: "upi" }; });
+  }
+
+  $$("[data-back]").forEach(b => b.addEventListener("click", () => goStep(checkout.step - 1)));
+}
+
+function goStep(n) { checkout.step = n; renderCheckout(); }
+function field(name, label, value = "", type = "text", cls = "") {
+  return `<div class="field ${cls}"><label for="f-${name}">${label}</label><input class="input" id="f-${name}" name="${name}" type="${type}" value="${esc(value)}"><span class="error-text" data-err="${name}"></span></div>`;
+}
+function onStepSubmit(handler) {
+  const form = $("#stepForm");
+  form.addEventListener("submit", e => { e.preventDefault(); handler(form); });
+}
+function formValues(form) {
+  const out = {};
+  new FormData(form).forEach((v, k) => { out[k] = String(v).trim(); });
+  return out;
+}
+// rules: { fieldName: true | "error message" }. Shows errors next to fields.
+function validate(form, rules) {
+  let ok = true;
+  Object.entries(rules).forEach(([name, result]) => {
+    const input = form.elements[name];
+    const err = $(`[data-err="${name}"]`, form);
+    if (result === true) { input.classList.remove("invalid"); err.textContent = ""; }
+    else { ok = false; input.classList.add("invalid"); err.textContent = result; }
+  });
+  if (!ok) $(".invalid", form).focus();
+  return ok;
+}
+
+// Creates the order, reduces stock and empties the cart
+function placeOrder() {
+  // Re-check stock in case it changed since the item was added
+  for (const i of cart) {
+    const p = findProduct(i.id);
+    if (!p || Number(p.stock[i.size] || 0) < i.qty) return toast(`Not enough stock for ${p ? p.name : "an item"}`, "error");
+  }
+  const t = cartTotals();
+  const order = {
+    id: generateOrderId(),
+    date: new Date().toISOString(),
+    customer: { ...checkout.customer, ...checkout.delivery },
+    items: cart.map(i => { const p = findProduct(i.id); return { id: p.id, name: p.name, size: i.size, qty: i.qty, price: priceOf(p), category: p.category }; }),
+    subtotal: t.subtotal, shipping: t.shipping, total: t.total,
+    payment: checkout.payment,
+    status: "Pending",
+    isDemo: true
+  };
+  cart.forEach(i => { findProduct(i.id).stock[i.size] -= i.qty; });
+  orders.unshift(order);
+  cart = [];
+  save(KEYS.orders, orders); save(KEYS.products, products); save(KEYS.cart, cart);
+  updateBadges();
+  checkout.lastOrderId = order.id;
+  goStep(5);
+  toast("Demo order created");
+}
+
+// Order ID like WS-261206-4821 (date + random), checked for uniqueness
+function generateOrderId() {
+  const d = new Date();
+  const datePart = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  let id;
+  do { id = `WS-${datePart}-${Math.floor(1000 + Math.random() * 9000)}`; } while (orders.some(o => o.id === id));
+  return id;
+}
+
+// ---------- ABOUT ----------
+function renderAbout() {
+  $("#main").innerHTML = `
+  <section class="page-hero container"><p class="eyebrow">About</p><h1>Be wakhra.</h1></section>
+  <div class="container section two-col">
+    <div class="reveal">
+      <h2>Imported fashion, chosen for people who don't want to look like everyone else.</h2>
+    </div>
+    <div class="reveal">
+      <p><strong>What we know (from the owner):</strong> Wakhra Swag is a fashion and clothing retail store on VIP Road, Zirakpur, Punjab. It sells imported fashion products sourced from different parts of the world, with a focus on unique styles and fashion choices for Gen Z and Instagram-oriented shoppers. The store is open from 11 AM to 11 PM.</p>
+      <div class="notice"><strong>Placeholder:</strong> The brand's founding story, history and team details have not been supplied yet. This section will be updated with the owner's approved story.</div>
+      <h3>Philosophy (proposed)</h3>
+      <p class="muted">"Wakhra" means different. The proposed brand idea is simple: clothes are a way to show who you are. Wear your identity.</p>
+      <h3>Positioning (proposed)</h3>
+      <p class="muted">Youthful, expressive, contemporary, with imported pieces you won't find on every high street.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+        <a class="btn" href="#/shop">Shop the collection</a>
+        <a class="btn btn-outline" href="${esc(settings.instagram)}" target="_blank" rel="noopener">Instagram ↗</a>
+      </div>
+    </div>
+  </div>
+  <section class="promo reveal"><h2>Wear your identity.</h2><p>Proposed tagline · not an official slogan</p></section>`;
+}
+
+// ---------- CONTACT ----------
+function renderContact() {
+  $("#main").innerHTML = `
+  <section class="page-hero container"><p class="eyebrow">Contact</p><h1>Say hi.</h1></section>
+  <div class="container section two-col">
+    <div>
+      <ul class="info-list">
+        <li><span>Store</span>${esc(settings.address)}</li>
+        <li><span>Hours</span>${esc(settings.hours)}</li>
+        <li><span>Phone / WhatsApp</span><a href="tel:+${esc(settings.whatsappNumber)}">${esc(settings.phoneDisplay)}</a></li>
+        <li><span>Email</span>${settings.email ? `<a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>` : '<span class="muted" style="display:inline;text-transform:none;letter-spacing:0">Not provided yet (placeholder)</span>'}</li>
+        <li><span>Instagram</span><a href="${esc(settings.instagram)}" target="_blank" rel="noopener">@wakhra_swag_zrk ↗</a></li>
+      </ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+        <button class="btn btn-whatsapp" id="contactWa">Chat on WhatsApp</button>
+        <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Wakhra Swag VIP Road Zirakpur")}" target="_blank" rel="noopener">Find on Google Maps ↗</a>
+      </div>
+    </div>
+    <div>
+      <div class="notice">This contact form is a <strong>frontend demonstration</strong>. It validates your input but does not send a message (there is no backend). For a real reply, use WhatsApp.</div>
+      <form id="contactForm" novalidate>
+        ${field("cname", "Name")}
+        ${field("cemail", "Email", "", "email")}
+        <div class="field"><label for="f-cmsg">Message</label><textarea class="input" id="f-cmsg" name="cmsg" rows="5"></textarea><span class="error-text" data-err="cmsg"></span></div>
+        <button class="btn" type="submit">Send (demo)</button>
+      </form>
+    </div>
+  </div>`;
+  $("#contactWa").addEventListener("click", () => openWhatsApp(`Hi ${settings.storeName}! I have a question.`));
+  $("#contactForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target, v = formValues(f);
+    const ok = validate(f, {
+      cname: v.cname.length >= 2 || "Enter your name",
+      cemail: /^\S+@\S+\.\S+$/.test(v.cemail) || "Enter a valid email",
+      cmsg: v.cmsg.length >= 10 || "Message should be at least 10 characters"
+    });
+    if (ok) { f.reset(); toast("Demo: message validated (not actually sent)"); }
+  });
+}
+
+// ---------- POLICIES ----------
+function renderPolicies() {
+  const sections = [
+    ["shipping", "Shipping", "Sample text: Orders would be dispatched within a set number of business days. Shipping charges and delivery areas will be confirmed by Wakhra Swag."],
+    ["returns", "Returns & exchanges", "Sample text: Items may be eligible for exchange within a fixed period if unworn with tags attached. The actual return and exchange rules are awaiting owner confirmation."],
+    ["privacy", "Privacy", "This prototype stores cart, wishlist, orders and settings only in your own browser's LocalStorage. No data is sent to any server. A production privacy policy would be written with the business."],
+    ["terms", "Terms & conditions", "Sample text: All products, prices and stock on this prototype are demonstration data. Prices and availability would be subject to change. Final terms require business approval."]
+  ];
+  $("#main").innerHTML = `
+  <section class="page-hero container"><p class="eyebrow">Info</p><h1>Policies</h1>
+    <div class="policy-nav">${sections.map(s => `<a class="chip" href="#/policies" data-jump="${s[0]}">${s[1]}</a>`).join("")}</div>
+  </section>
+  <div class="container">
+    <div class="notice"><strong>Sample policy text requiring business approval.</strong> None of these are Wakhra Swag's official policies.</div>
+    ${sections.map(s => `<section class="policy" id="pol-${s[0]}"><h2>${s[1]}</h2><p class="muted">${s[2]}</p></section>`).join("")}
+  </div>`;
+  $$("[data-jump]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); $("#pol-" + a.dataset.jump).scrollIntoView(); }));
+}
+
+function renderNotFound() {
+  $("#main").innerHTML = `<div class="container section"><div class="empty"><h3>Page not found</h3><a class="btn" href="#/">Go home</a></div></div>`;
+}
+
+/* =================================================================
+   SECTION J — ADMIN DASHBOARD
+   ================================================================= */
+let adminTab = "overview";
+let charts = []; // Chart.js instances, destroyed before redrawing
+const STATUSES = ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"];
+
+function renderAdmin() {
+  $$("#adminNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === adminTab));
+  $("#adminTitle").textContent = adminTab[0].toUpperCase() + adminTab.slice(1);
+  charts.forEach(c => c.destroy()); charts = [];
+  const view = { overview: adminOverview, products: adminProducts, inventory: adminInventory, orders: adminOrders, analytics: adminAnalytics, settings: adminSettings }[adminTab];
+  view();
+  $("#adminSide").classList.remove("open");
+}
+$("#adminNav").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  adminTab = b.dataset.tab; renderAdmin();
+});
+$("#adminMenuBtn").addEventListener("click", () => $("#adminSide").classList.toggle("open"));
+
+// Revenue counts every order that wasn't cancelled
+const activeOrders = () => orders.filter(o => o.status !== "Cancelled");
+const lowStock = () => products.filter(p => totalStock(p) <= settings.lowStockThreshold);
+
+function adminOverview() {
+  const revenue = activeOrders().reduce((s, o) => s + o.total, 0);
+  const stats = [
+    ["Total products", products.length], ["Total orders", orders.length],
+    ["Pending orders", orders.filter(o => o.status === "Pending").length],
+    ["Completed orders", orders.filter(o => o.status === "Delivered").length],
+    ["Demo revenue (₹)", revenue]
+  ];
+  $("#adminContent").innerHTML = `
+    <div class="stats">${stats.map(([l, n]) => `<div class="stat"><div class="num" data-count="${n}">0</div><div class="lbl">${l}</div></div>`).join("")}</div>
+    <div class="panel-grid">
+      <div class="panel"><h3>Sales (last 7 days)</h3><div class="chart-box"><canvas id="salesChart"></canvas></div></div>
+      <div class="panel"><h3>Low stock (≤ ${settings.lowStockThreshold})</h3>
+        ${lowStock().length ? `<table><tbody>${lowStock().map(p => `<tr><td>${esc(p.name)}</td><td class="low">${totalStock(p)} left</td></tr>`).join("")}</tbody></table>` : '<p class="muted">All products are well stocked.</p>'}
+      </div>
+    </div>
+    <div class="panel"><h3>Recent orders</h3>${ordersTable(orders.slice(0, 5), false)}</div>`;
+  animateCounters();
+  drawChart("salesChart", "bar", last7Days().labels, [{ label: "Revenue (₹)", data: last7Days().revenue }]);
+}
+
+// Counts the stat numbers up from 0 for a small animation
+function animateCounters() {
+  $$("[data-count]").forEach(el => {
+    const target = Number(el.dataset.count);
+    const start = performance.now();
+    const step = now => {
+      const progress = Math.min((now - start) / 700, 1);
+      el.textContent = Math.round(target * progress).toLocaleString("en-IN");
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function last7Days() {
+  const labels = [], count = [], revenue = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const dayOrders = activeOrders().filter(o => o.date.slice(0, 10) === key);
+    labels.push(d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }));
+    count.push(dayOrders.length);
+    revenue.push(dayOrders.reduce((s, o) => s + o.total, 0));
+  }
+  return { labels, count, revenue };
+}
+
+function drawChart(id, type, labels, datasets) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (!window.Chart) { canvas.parentElement.innerHTML = '<p class="muted">Chart library could not load (offline?).</p>'; return; }
+  const palette = ["#9B70FF", "#F5F2ED", "#7fd1c7", "#ff8a65", "#6fb6ff", "#ffc861", "#ff6b6b", "#8be08b"];
+  datasets.forEach(ds => { ds.backgroundColor = type === "bar" || type === "line" ? "#9B70FF" : palette; ds.borderColor = type === "line" ? "#9B70FF" : "#101010"; ds.tension = .3; });
+  Chart.defaults.color = "#A7A7A7";
+  Chart.defaults.font.family = "Inter";
+  charts.push(new Chart(canvas, {
+    type, data: { labels, datasets },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: type === "doughnut" || type === "pie" } },
+      scales: type === "doughnut" || type === "pie" ? {} : { x: { grid: { color: "#252525" } }, y: { beginAtZero: true, grid: { color: "#252525" } } } }
+  }));
+}
+
+function adminProducts() {
+  $("#adminContent").innerHTML = `
+    <div class="panel">
+      <div class="admin-top" style="margin-bottom:10px"><h3 style="margin:0">All products (${products.length})</h3><button class="btn btn-accent btn-sm" id="addProduct">+ Add product</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Sale</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+        <tbody>${products.map(p => `<tr>
+          <td><img src="${esc(p.image)}" alt=""></td><td>${esc(p.id)}</td><td>${esc(p.name)} ${p.isDemo ? '<span class="demo-tag">Demo</span>' : ""}</td>
+          <td>${esc(p.category)}</td><td>${money(p.price)}</td><td>${p.salePrice ? money(p.salePrice) : "—"}</td>
+          <td class="${totalStock(p) <= settings.lowStockThreshold ? "low" : ""}">${totalStock(p)}</td>
+          <td>${p.available ? "Visible" : "Hidden"}</td>
+          <td style="white-space:nowrap"><button class="btn btn-sm btn-outline" data-edit="${esc(p.id)}">Edit</button> <button class="btn btn-sm btn-danger" data-del="${esc(p.id)}">Delete</button></td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+    </div>`;
+  $("#addProduct").addEventListener("click", () => productForm(null));
+  $$("[data-edit]").forEach(b => b.addEventListener("click", () => productForm(findProduct(b.dataset.edit))));
+  $$("[data-del]").forEach(b => b.addEventListener("click", () => {
+    const p = findProduct(b.dataset.del);
+    if (!confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+    products = products.filter(x => x.id !== p.id);
+    wishlist = wishlist.filter(x => x !== p.id); cart = cart.filter(i => i.id !== p.id);
+    save(KEYS.products, products); save(KEYS.wishlist, wishlist); save(KEYS.cart, cart); updateBadges();
+    toast("Product deleted"); adminProducts();
+  }));
+}
+
+// Add / edit product form shown in the modal
+function productForm(p) {
+  const isNew = !p;
+  const d = p || { id: nextProductId(), name: "", category: "T-shirts", gender: "Unisex", price: "", salePrice: "", sizes: ["S","M","L"], stock: {}, image: "assets/images/product-1.svg", description: "", available: true, isDemo: true };
+  const stockStr = d.sizes.map(s => `${s}:${d.stock[s] ?? 0}`).join(", ");
+  openModal(`
+    <h2>${isNew ? "Add product" : "Edit " + esc(d.name)}</h2>
+    <form id="prodForm" novalidate class="form-grid">
+      ${field("name", "Name", d.name, "text", "full")}
+      ${field("category", "Category (e.g. T-shirts, Shirts, Hoodies)", d.category)}
+      <div class="field"><label for="f-gender">Gender</label><select class="input" id="f-gender" name="gender">${["Men","Women","Unisex"].map(g => `<option ${g === d.gender ? "selected" : ""}>${g}</option>`).join("")}</select></div>
+      ${field("price", "Price (₹)", d.price, "number")}
+      ${field("salePrice", "Sale price (₹, optional)", d.salePrice ?? "", "number")}
+      ${field("stock", "Stock by size (format S:5, M:3)", stockStr, "text", "full")}
+      ${field("image", "Image path or URL", d.image, "text", "full")}
+      <div class="field full"><label for="f-description">Description</label><textarea class="input" id="f-description" name="description" rows="3">${esc(d.description)}</textarea><span class="error-text" data-err="description"></span></div>
+      <label class="full" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" name="available" ${d.available ? "checked" : ""}> Visible / available in store</label>
+      <label class="full" style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="checkbox" name="isDemo" ${d.isDemo ? "checked" : ""}> Demo product (uncheck only for real approved items)</label>
+      <div class="full"><button class="btn btn-accent" type="submit">${isNew ? "Create product" : "Save changes"}</button></div>
+    </form>`);
+
+  $("#prodForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target, v = formValues(f);
+    const stock = parseStock(v.stock);
+    const price = Number(v.price), sale = v.salePrice === "" ? null : Number(v.salePrice);
+    const ok = validate(f, {
+      name: v.name.length >= 2 || "Name is required",
+      category: v.category.length >= 2 || "Category is required",
+      price: (price > 0) || "Price must be more than 0",
+      salePrice: (sale === null || (sale > 0 && sale < price)) || "Sale price must be lower than price",
+      stock: stock !== null || "Use the format S:5, M:3 (non-negative numbers)",
+      image: v.image.length > 3 || "Image path is required",
+      description: v.description.length >= 5 || "Add a short description"
+    });
+    if (!ok) return;
+    const updated = {
+      ...d, name: v.name, category: v.category, gender: v.gender, price, salePrice: sale,
+      sizes: Object.keys(stock), stock, image: v.image, description: v.description,
+      available: f.elements.available.checked, isDemo: f.elements.isDemo.checked
+    };
+    if (isNew) { updated.dateAdded = new Date().toISOString().slice(0, 10); updated.isNew = true; updated.bestseller = false; products.push(updated); }
+    else products[products.findIndex(x => x.id === d.id)] = updated;
+    save(KEYS.products, products);
+    closeModal(); toast(isNew ? "Product created" : "Product updated"); adminProducts();
+  });
+}
+// "S:5, M:3" → { S: 5, M: 3 }; returns null if the format is wrong
+function parseStock(text) {
+  const result = {};
+  const parts = text.split(",").map(s => s.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  for (const part of parts) {
+    const [size, qty] = part.split(":").map(s => s.trim());
+    const n = Number(qty);
+    if (!size || !Number.isInteger(n) || n < 0) return null;
+    result[size] = n;
+  }
+  return result;
+}
+function nextProductId() {
+  const max = products.reduce((m, p) => Math.max(m, parseInt(p.id.replace(/\D/g, ""), 10) || 0), 0);
+  return "WS" + String(max + 1).padStart(3, "0");
+}
+
+function adminInventory() {
+  $("#adminContent").innerHTML = `
+    <div class="panel">
+      <h3>Stock by size</h3>
+      <p class="muted" style="font-size:.85rem">Edit a number and press Save. Low stock threshold: ${settings.lowStockThreshold}.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Product</th><th>Sizes & quantities</th><th>Total</th><th>Available</th><th></th></tr></thead>
+        <tbody>${products.map(p => `<tr data-inv="${esc(p.id)}">
+          <td>${esc(p.name)}</td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap">${p.sizes.map(s => `<label style="font-size:.75rem">${esc(s)}<br><input class="input" type="number" min="0" value="${p.stock[s] ?? 0}" data-size="${esc(s)}" style="width:64px"></label>`).join("")}</div></td>
+          <td class="${totalStock(p) <= settings.lowStockThreshold ? "low" : ""}">${totalStock(p)}</td>
+          <td><input type="checkbox" data-avail ${p.available ? "checked" : ""} aria-label="Available"></td>
+          <td><button class="btn btn-sm" data-save-inv>Save</button></td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+    </div>`;
+  $$("[data-save-inv]").forEach(btn => btn.addEventListener("click", () => {
+    const row = btn.closest("tr"), p = findProduct(row.dataset.inv);
+    const inputs = $$("input[data-size]", row);
+    if (inputs.some(i => !Number.isInteger(Number(i.value)) || Number(i.value) < 0 || i.value === "")) return toast("Stock must be whole numbers ≥ 0", "error");
+    inputs.forEach(i => { p.stock[i.dataset.size] = Number(i.value); });
+    p.available = $("[data-avail]", row).checked;
+    save(KEYS.products, products); toast(`Stock updated for ${p.name}`); adminInventory();
+  }));
+}
+
+function ordersTable(list, editable) {
+  if (!list.length) return '<p class="muted">No orders yet. Place a demo order through the storefront checkout to see it here.</p>';
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Products</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+    <tbody>${list.map(o => `<tr>
+      <td>${esc(o.id)}</td><td>${esc(o.customer.name)}</td><td>${new Date(o.date).toLocaleDateString("en-IN")}</td>
+      <td>${o.items.map(i => `${esc(i.name)} (${esc(i.size)}×${i.qty})`).join("<br>")}</td>
+      <td>${money(o.total)}</td><td>${esc(o.payment.toUpperCase())}</td>
+      <td>${editable ? `<select class="input" data-status="${esc(o.id)}">${STATUSES.map(s => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}</select>` : `<span class="status status-${esc(o.status)}">${esc(o.status)}</span>`}</td>
+    </tr>`).join("")}</tbody></table></div>`;
+}
+
+function adminOrders() {
+  $("#adminContent").innerHTML = `<div class="panel"><h3>All orders (${orders.length}) <span class="demo-tag">Demo data</span></h3>${ordersTable(orders, true)}</div>`;
+  $$("[data-status]").forEach(sel => sel.addEventListener("change", () => {
+    const o = orders.find(x => x.id === sel.dataset.status);
+    o.status = sel.value; save(KEYS.orders, orders); toast(`${o.id} → ${o.status}`);
+  }));
+}
+
+function adminAnalytics() {
+  const days = last7Days();
+  // Count units sold per category, and orders per status
+  const catCount = {};
+  activeOrders().forEach(o => o.items.forEach(i => { catCount[i.category] = (catCount[i.category] || 0) + i.qty; }));
+  const statusCount = STATUSES.map(s => orders.filter(o => o.status === s).length);
+  $("#adminContent").innerHTML = `
+    ${orders.length ? "" : '<div class="notice">No orders yet — charts will fill in after demo orders are placed from the storefront.</div>'}
+    <div class="panel-grid">
+      <div class="panel"><h3>Orders over time</h3><div class="chart-box"><canvas id="c1"></canvas></div></div>
+      <div class="panel"><h3>Revenue over time (₹)</h3><div class="chart-box"><canvas id="c2"></canvas></div></div>
+      <div class="panel"><h3>Units sold by category</h3><div class="chart-box"><canvas id="c3"></canvas></div></div>
+      <div class="panel"><h3>Order status</h3><div class="chart-box"><canvas id="c4"></canvas></div></div>
+    </div>`;
+  drawChart("c1", "bar", days.labels, [{ label: "Orders", data: days.count }]);
+  drawChart("c2", "line", days.labels, [{ label: "Revenue", data: days.revenue }]);
+  drawChart("c3", "doughnut", Object.keys(catCount).length ? Object.keys(catCount) : ["No sales yet"], [{ data: Object.keys(catCount).length ? Object.values(catCount) : [1] }]);
+  drawChart("c4", "doughnut", STATUSES, [{ data: statusCount }]);
+}
+
+function adminSettings() {
+  const s = settings;
+  $("#adminContent").innerHTML = `
+    <div class="panel">
+      <form id="settingsForm" novalidate class="form-grid">
+        ${field("storeName", "Store name", s.storeName)}
+        ${field("tagline", "Tagline", s.tagline)}
+        ${field("whatsappNumber", "WhatsApp number (with country code, digits only)", s.whatsappNumber)}
+        ${field("phoneDisplay", "Phone (as displayed)", s.phoneDisplay)}
+        ${field("email", "Email (optional)", s.email, "email")}
+        ${field("hours", "Opening hours", s.hours)}
+        ${field("address", "Address", s.address, "text", "full")}
+        ${field("instagram", "Instagram URL", s.instagram, "url", "full")}
+        ${field("shippingCharge", "Shipping charge (₹)", s.shippingCharge, "number")}
+        ${field("freeShippingAbove", "Free shipping above (₹)", s.freeShippingAbove, "number")}
+        ${field("lowStockThreshold", "Low-stock threshold", s.lowStockThreshold, "number")}
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="codEnabled" ${s.codEnabled ? "checked" : ""}> Enable Cash on Delivery (demo)</label>
+        <div class="full" style="margin-top:12px"><button class="btn btn-accent" type="submit">Save settings</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Reset demo data</h3>
+      <p class="muted">Restores the original demo products and settings and deletes all orders, cart and wishlist in this browser.</p>
+      <button class="btn btn-danger" id="resetBtn">Reset all demo data</button>
+    </div>`;
+  $("#settingsForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const f = e.target, v = formValues(f);
+    const ok = validate(f, {
+      storeName: v.storeName.length >= 2 || "Required",
+      tagline: true,
+      whatsappNumber: v.whatsappNumber === "" || /^\d{10,15}$/.test(v.whatsappNumber) || "Digits only, 10–15 long (e.g. 9185...)",
+      phoneDisplay: true, hours: true, address: true,
+      email: v.email === "" || /^\S+@\S+\.\S+$/.test(v.email) || "Invalid email",
+      instagram: v.instagram === "" || /^https?:\/\//.test(v.instagram) || "Must start with https://",
+      shippingCharge: Number(v.shippingCharge) >= 0 && v.shippingCharge !== "" || "Must be 0 or more",
+      freeShippingAbove: Number(v.freeShippingAbove) >= 0 && v.freeShippingAbove !== "" || "Must be 0 or more",
+      lowStockThreshold: Number.isInteger(Number(v.lowStockThreshold)) && Number(v.lowStockThreshold) >= 0 || "Whole number ≥ 0"
+    });
+    if (!ok) return;
+    settings = { ...settings, ...v, shippingCharge: Number(v.shippingCharge), freeShippingAbove: Number(v.freeShippingAbove), lowStockThreshold: Number(v.lowStockThreshold), codEnabled: f.elements.codEnabled.checked };
+    save(KEYS.settings, settings); applySettings(); toast("Settings saved");
+  });
+  $("#resetBtn").addEventListener("click", () => {
+    if (!confirm("Reset ALL demo data? Orders, cart, wishlist and product edits will be lost.")) return;
+    Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+    products = structuredClone(DEFAULT_PRODUCTS); cart = []; wishlist = []; orders = []; settings = { ...DEFAULT_SETTINGS };
+    applySettings(); updateBadges(); toast("Demo data reset"); adminSettings();
+  });
+}
+
+/* =================================================================
+   SECTION K — GLOBAL UI (header, search, menu) & START-UP
+   ================================================================= */
+// Writes the configurable business details into the header/footer
+function applySettings() {
+  $("#footerTagline").textContent = settings.tagline;
+  $("#footerAddress").textContent = settings.address;
+  $("#footerHours").textContent = settings.hours;
+  $("#footerInsta").href = settings.instagram || "#";
+  $("#announceText").textContent = `Imported fashion · ${settings.hours} · Order on WhatsApp`;
+}
+
+$("#searchToggle").addEventListener("click", () => {
+  const open = $("#searchPanel").classList.toggle("open");
+  $("#searchToggle").setAttribute("aria-expanded", open);
+  if (open) $("#searchInput").focus();
+});
+$("#searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = $("#searchInput").value.trim();
+  shopState.category = "All"; shopState.size = "All";
+  $("#searchPanel").classList.remove("open");
+  location.hash = "#/shop?q=" + encodeURIComponent(q);
+});
+$("#menuOpen").addEventListener("click", () => $("#mobileMenu").classList.add("open"));
+$("#menuClose").addEventListener("click", () => $("#mobileMenu").classList.remove("open"));
+$("#modalClose").addEventListener("click", closeModal);
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); $("#mobileMenu").classList.remove("open"); } });
+
+// Start the app
+$("#year").textContent = new Date().getFullYear();
+applySettings();
+updateBadges();
+router();
+</script>
+</body>
+</html>
